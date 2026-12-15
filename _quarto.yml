@@ -49,9 +49,7 @@ abstract: >+
   variance proxy in both symmetric and asymmetric settings. We further show that the discrete
   uniform distribution on $N$ points is strictly sub-Gaussian for all $N \geq 2$.
   Building on these characterizations, we demonstrate how optimal variance proxies can be
-  plugged into standard concentration inequalities and stochastic bandit analyses, leading to
-  tighter confidence bounds and improved constants in regret guarantees without modifying the
-  underlying algorithms. Finally, we provide an open-source Python package that implements our
+  used in concentration inequalities, in a stochastic bandit policy supplied with arm-specific proxies, and in the comparison of two binary classifiers from paired observations. Finally, we provide an open-source Python package that implements our
   theoretical results and enables the computation of optimal sub-Gaussian variance proxies for a
   wide range of distributions.
 keywords: [Sub-Gaussian property, discrete distributions, Uniform distribution, bandits]
@@ -62,8 +60,11 @@ draft: false # set to false once the build is running
 published: false # will be set to true once accepted
 license: CC-BY-4.0
 format:
-  computo-html: default
-  computo-pdf: default
+  computo-html:
+    csl: apa-nofirst.csl
+  computo-pdf:
+    cite-method: natbib
+    biblio-style: apalike-nofirst
           
         
 
