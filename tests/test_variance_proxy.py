@@ -1,192 +1,156 @@
-"""
-How to run the tests:
+"""Global MGF cross-check and regressions for the article's discrete laws.
+
+How to run these tests:
 -----------------------
->> python -m tests.test_variance_proxy
-or 
-VS code debugger (launch json config)
+>> python -m pytest -v
 """
-from scipy.optimize import root_scalar
-from src.variance_proxy import SubGaussian3MassAsymmetricProxy, SubGaussian3MassSymmetricProxy, subgaussian_proxy_variance_bernoulli, SubGaussianBetaProxy
-import matplotlib.pyplot as plt 
+import math
+import pytest
+from fractions import Fraction
 import numpy as np
+from scipy.optimize import minimize_scalar, brentq
+from scipy.special import logsumexp
+from mpmath import mp
+from src.variance_proxy import (SubGaussian3MassAsymmetricProxy, SubGaussian3MassSymmetricProxy,
+                                subgaussian_discrete_uniform_variance_proxy)
 
 
-check_asymmetric_symmetric_implementation = True
-replicate_paper_beta_bernoulli_figs = False
-test_3mass_sym_and_assym = True
-
-if check_asymmetric_symmetric_implementation:
-
-    p_values = np.linspace(0.0001, 1/6 - 0.0001, 3000)
-    proxy_variances_ass = []
-    proxy_variances_s = []
-    for p in p_values:
-        objAssym = SubGaussian3MassAsymmetricProxy(p1=p, p2=p, a=1)
-        sigma_opt_squared, _ = objAssym.subgaussian_optimal_variance_proxy()
-        proxy_variances_ass.append(sigma_opt_squared)
-        
-        objSym = SubGaussian3MassSymmetricProxy(p)
-        sigma_opt_squared, _ = objSym.subgaussian_optimal_variance_proxy()
-        proxy_variances_s.append(sigma_opt_squared)
-
-    proxy_variances_ass = np.array(proxy_variances_ass)
-    proxy_variances_s = np.array(proxy_variances_s)
+def solve(left, right, a=1):
+    return SubGaussian3MassAsymmetricProxy(left, right, a).subgaussian_optimal_variance_proxy()
 
 
-    rtol, atol = 1e-10, 1e-12
-    ok = np.allclose(proxy_variances_ass, proxy_variances_s, rtol=rtol, atol=atol)
-    print(f"Numerical equivalence (rtol={rtol}, atol={atol}):", ok)
+def direct_h(z, l, r):
+    # Independently sum the three exponential weights in the original coordinates.
+    if z == 0:
+        return l+r-(r-l)**2
+    if abs(z) < .05:
+        with mp.workdps(55):
+            ml, mr, mz = map(lambda u: mp.mpf(str(u)), (l,r,z))
+            return float(2*(mp.log1p(ml*mp.expm1(-mz)+mr*mp.expm1(mz))-(mr-ml)*mz)/mz**2)
+    return 2*(logsumexp([-z, 0, z], b=[l,1-l-r,r])-(r-l)*z)/z**2
 
 
-    abs_err = np.abs(proxy_variances_ass - proxy_variances_s)
-    print("Max absolute error:", abs_err.max())
-
-    
-    plt.figure()
-    plt.plot(p_values, proxy_variances_s, linestyle='dashed', label="Symmetric", linewidth=2)
-    plt.plot(p_values, proxy_variances_ass, label="Asymmetric")
-    plt.title("Equivalence Check: Optimal Proxy Variance — Symmetric vs. Asymmetric")
-    plt.xlabel("Probability (p < 1/6)")
-    plt.ylabel("Optimal Proxy Variance")
-    plt.legend()
-    plt.tight_layout()
-    plt.show()
-
-
-if replicate_paper_beta_bernoulli_figs:
-    """
-        This test reproduces the main figures from the paper:
-        "On the sub-Gaussianity of the Beta and Dirichlet distributions" (2017).
-        It validates that the implementation matches the theoretical
-        results and visualizations (see Figure 1 in the paper).
-    """
-    from matplotlib.colors import LinearSegmentedColormap, LogNorm
-    mu = np.linspace(0.000001, 0.999999, 2000)
-    S = 1.0  # fixed α + β
-    alphas = mu * S
-    betas = (1 - mu) * S
-
-    variances = (alphas * betas) / (S**2 * (S + 1))  # Var[Beta] for α+β=1
-    upper_bounds = [1 / (4 * (a + b + 1)) for a, b in zip(alphas, betas)]
-    beta_sigma_opts = []
-    bernoulli_sigma_opts = []
-
-    for a, b in zip(alphas, betas):
-        obj = SubGaussianBetaProxy(a, b)
-        sigma_opt_squared, _ = obj.subgaussian_optimal_variance_proxy()
-        beta_sigma_opts.append(sigma_opt_squared)
-        bernoulli_sigma_opts.append(subgaussian_proxy_variance_bernoulli(a))
-
-    plt.figure(figsize=(10, 6))
-    plt.plot(mu, variances, 'g-', label='Variance', linewidth=2)
-    plt.plot(mu, beta_sigma_opts, 'purple', label=r'$\sigma^2_{\mathrm{opt}}(Beta(\alpha,\beta))$', linewidth=2)
-    plt.plot(mu, bernoulli_sigma_opts, 'b', label=r'$\sigma^2_{\mathrm{opt}}(Bern(\mu))$', linewidth=2)
-    plt.plot(mu, upper_bounds, 'k:', label='Upper Bound $\\frac{1}{4(α+β+1)}$', linewidth=2)
-
-    plt.axvline(0.5, color='gray', linestyle=':', linewidth=1)
-    plt.xlabel(r'$\theta = \frac{\alpha}{\alpha + \beta}$', fontsize=12)
-    plt.ylabel('Variance', fontsize=12)
-    plt.title(r'Variance and Optimal Sub-Gaussian Proxy for Beta($\alpha,\beta$) with $\alpha + \beta = 1$', fontsize=14)
-    plt.legend(fontsize=10)
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.show()
-    
-    S_vals = np.logspace(-1, 1, 14) 
-
-    cmap = LinearSegmentedColormap.from_list("purple_red", ["#6A00A8", "#D00000"])
-    norm = LogNorm(vmin=S_vals.min(), vmax=S_vals.max())
-
-    plt.figure(figsize=(9.5, 6.2))
-
-    bern = [subgaussian_proxy_variance_bernoulli(m) for m in mu]
-    plt.plot(mu, bern, lw=2.5, label=r'$\sigma^2_{\mathrm{opt}}(\mathrm{Bern}(\mu))$', color='tab:blue')
-    for S in S_vals:
-        alphas = mu * S
-        betas = (1 - mu) * S
-        sigma2 = []
-        for a, b in zip(alphas, betas):
-            obj = SubGaussianBetaProxy(a, b)
-            sigma_opt_squared, _ = obj.subgaussian_optimal_variance_proxy()
-            sigma2.append(sigma_opt_squared)
-        plt.plot(mu, sigma2, lw=2, color=cmap(norm(S)))
+def independent_max(l,r):
+    # h(z) <= 2(1+|mu|)/|z|, so no value outside [-end,end] can beat h(0).
+    variance = direct_h(0,l,r)
+    end = 2*(1+abs(r-l))/variance
+    zs = np.unique(np.r_[0., np.geomspace(.0001,end,180), -np.geomspace(.0001,end,180)])
+    nonzero = zs != 0
+    q = np.array([l,1-l-r,r])
+    logs = logsumexp(zs[:,None]*np.array([-1,0,1]),b=q,axis=1)
+    values = np.full(zs.shape,variance)
+    values[nonzero] = 2*(logs[nonzero]-(r-l)*zs[nonzero])/zs[nonzero]**2
+    near = abs(zs)<.05
+    # Cumulant expansion for finding brackets; refine peaks using the original MGF.
+    mu = r-l
+    k3 = mu*(1-3*(l+r)+2*mu**2)
+    k4 = np.dot(q,(np.array([-1.,0.,1.])-mu)**4)-3*variance**2
+    values[near] = variance + k3*zs[near]/3 + k4*zs[near]**2/12
+    best = variance
+    for i in np.flatnonzero((values[1:-1]>=values[:-2]) & (values[1:-1]>=values[2:]))+1:
+        res=minimize_scalar(lambda z:-direct_h(z,l,r),bounds=(zs[i-1],zs[i+1]),
+                            method="bounded",options={"xatol":1e-12})
+        best=max(best,-res.fun,direct_h(zs[i],l,r))
+    return best
 
 
-    plt.xlabel(r'$\mu=\frac{\alpha}{\alpha+\beta}$', fontsize=12)
-    plt.ylabel(r'$\sigma^2_{\mathrm{opt}}$', fontsize=12)
-    plt.title(r'Center: $\sigma^2_{\mathrm{opt}}(\mu)$ for Bernoulli (blue) and Beta with $S=\alpha+\beta\in[0.1,10]$ (purple $\to$ red)', fontsize=13)
-    plt.legend(fontsize=10, loc='upper center')
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.show()
+def test_referee_examples():
+    assert SubGaussian3MassSymmetricProxy(.25).subgaussian_optimal_variance_proxy() == (.5, 0)
+    v, z = solve(.01, .5)
+    assert v == pytest.approx(.2717922535609384, abs=5e-15)
+    assert z == pytest.approx(-.4750114150952623, abs=5e-13)
+    assert v > direct_h(-.5, .01, .5)
+    v, z = solve(1e-12, 1e-12)
+    assert z > 50
+    assert v == pytest.approx(.01809560341263615, abs=5e-15)
+    assert v == pytest.approx(direct_h(z, 1e-12, 1e-12), abs=5e-15)
+    # The symmetric routine must cover the same range: its former endpoint 50 gave nan
+    # for small p, and rounding gave nan or a wrong root just below p = 1/6.
+    for p in (1e-12, 1e-100, 1e-300, 1/6 - 1e-7, 1/6 - 1e-12):
+        vs, zs = SubGaussian3MassSymmetricProxy(p).subgaussian_optimal_variance_proxy()
+        va, za = solve(p, p)
+        assert vs == pytest.approx(va, rel=1e-10)
+        assert abs(zs) == pytest.approx(abs(za), rel=1e-8)
 
 
+def test_negative_contact_enclosure():
+    from mpmath.ctx_iv import MPIntervalContext
+    iv = MPIntervalContext()
+    iv.dps = 60
+    l, r = iv.mpf("0.01"), iv.mpf("0.5")
+    def direct(z):
+        left, right = l*iv.exp(-z), r*iv.exp(z)
+        u = left + (1-l-r) + right
+        m = iv.log(u) - (r-l)*z
+        return z*((right-left)/u-(r-l))-2*m, 2*m/z**2
+    ends = ["-0.475011415095262518239", "-0.475011415095262518238"]
+    assert direct(iv.mpf(ends[0]))[0] < 0
+    assert direct(iv.mpf(ends[1]))[0] > 0
+    h = direct(iv.mpf(ends))[1]
+    assert h > iv.mpf("0.27179225356093841452")
+    assert h < iv.mpf("0.27179225356093841454")
 
 
-if test_3mass_sym_and_assym:
+def test_regime_boundaries():
+    assert solve(Fraction(1, 6), Fraction(1, 6)) == (1/3, 0)
+    threshold = Fraction(1, 6)
+    offset = Fraction(1, 10**12)
+    assert solve(threshold-offset, threshold-offset)[1] > 0
+    assert solve(threshold+offset, threshold+offset)[1] == 0
+    for delta in (-offset, 0, offset):
+        left, right = Fraction(1, 13), Fraction(4, 13)+delta
+        proxy, tilt = solve(left, right)
+        assert proxy == pytest.approx(direct_h(tilt, float(left), float(right)), abs=5e-14)
+    assert solve(Fraction(1, 16), Fraction(5, 16)) == (5/16, 0)
+    assert solve(1/16, 5/16-1e-7)[1] > 0
+    assert solve(1/16, 5/16+1e-7)[1] < 0
+    assert solve(.5, .5) == (1, 0)
+    assert solve(0, 0) == (0, 0)
+    assert solve(1, 0) == (0, 0)
+    assert solve(.5, 0) == (.25, 0)
+    for l, r in [(Fraction(1, 13), Fraction(4, 13)), (.3, .7), (0, .2)]:
+        v, z = solve(l, r)
+        assert v == pytest.approx(direct_h(z, float(l), float(r)), abs=5e-15)
+    # At c=3 find d independently and check both distinct contacts.
+    c = 3.
+    def D(x):
+        return x*math.sinh(x)/(c+math.cosh(x))-2*math.log((c+math.cosh(x))/(c+1))
+    d = brentq(D, 1., 6.)
+    for t in (d-1e-6, d, d+1e-6):
+        den = 2*(c+math.cosh(t))
+        l, r = math.exp(-t)/den, math.exp(t)/den
+        v, z = solve(l, r)
+        if t == d:
+            assert v == pytest.approx(direct_h(-t, l, r), abs=5e-14)
+            assert v == pytest.approx(direct_h(-2*t, l, r), abs=5e-14)
+        elif t < d:
+            assert -t < z < 0
+        else:
+            assert z == pytest.approx(-2*t, abs=5e-14)
 
-    #################################################### Compare Symmetric and Asymmetric implementations ####################################################
-    p_values = np.linspace(0.0001, 1/6 - 0.0001, 500)  # p < 1/6
-    proxy_variances_asym = []
-    proxy_variances_sym = []
-    for p in p_values:
-        objAsym = SubGaussian3MassAsymmetricProxy(p1=p, p2=p, a=1)
-        sigma2_opt_asym, _ = objAsym.subgaussian_optimal_variance_proxy()
-        proxy_variances_asym.append(sigma2_opt_asym)
-        
-        objSym = SubGaussian3MassSymmetricProxy(p)
-        sigma_opt_squared, _ = objSym.subgaussian_optimal_variance_proxy()
-        proxy_variances_sym.append(sigma_opt_squared)
 
-    plt.figure(figsize=(8, 6))
-    plt.plot(p_values, proxy_variances_sym, label="symmetric", linestyle='dashed', linewidth=2)
-    plt.plot(p_values, proxy_variances_asym, label="asymmetric")
-    plt.title('Equivalence Check: Optimal Proxy Variance — Symmetric vs. Asymmetric Implementations')
-    plt.xlabel('Probability (p<1/6)')
-    plt.ylabel('Optimal proxy variance')
-    plt.legend()
-    plt.grid(True)
-    plt.show()
+def test_reflection_and_scaling():
+    for l, r in [(.01, .05), (.01, .5), (.001, .8), (.13, .25), (1/16, 5/16), (0, .2)]:
+        v, z = solve(l, r)
+        for a in (.125, 3.):
+            w, y = solve(r, l, a)
+            assert w == pytest.approx(a*a*v, abs=5e-14)
+            assert y == pytest.approx(-z/a, abs=5e-13)
+    assert subgaussian_discrete_uniform_variance_proxy(-3, 4) == 11.25
 
-    #################################################### Reproduction of paper plot ####################################################*
 
-        
-    tol = 1e-7
-    sigma_opt_squared_values = []
-    sigma_up_values = []
-    sigma_2p_values = []
-
-    for p in p_values:
-        obj = SubGaussian3MassSymmetricProxy(p)
-        sigma_opt_squared, _ = obj.subgaussian_optimal_variance_proxy()
-        sigma_opt_squared_values.append(sigma_opt_squared)
-        sigma_up_values.append(obj.upper_bound)
-        sigma_2p_values.append(2 * p)
-
-    plt.figure(figsize=(8, 6))
-    plt.plot(p_values, sigma_2p_values, color='blue', label=r'$2p$')
-    plt.plot(p_values, sigma_up_values, color='r', label=r'$\sigma_{\mathrm{up}}^2 = \frac{(1 - 2p)^2}{4(1 - 4p)}$')
-    plt.plot(p_values, sigma_opt_squared_values, 'ko', markersize=3, label=r'$\sigma_{\mathrm{opt}}^2$')
-    plt.xlabel(r'$p$')
-    plt.ylabel(r'Variance proxy')
-    plt.title('Optimal variance proxy for symmetric 3-mass discrete distribution')
-    plt.legend()
-    plt.grid(True)
-    plt.show()
-
-    #################################################### Exhaustive test for asymmetric implementation ####################################################
-
-    # success rate 1.0, total pairs 996004, fail 0
-    s = 0
-    f = 0
-
-    for p1 in np.arange(0.001, 1-0.001, 0.001):
-        for p2 in np.arange(0.001, 1-0.001, 0.001):
-            s+=1
-            if (p2 >= p1 and p1+p2<1):
-                obj = SubGaussian3MassAsymmetricProxy(p1, p2, a=1)
-                sigma2_opt, _  = obj.subgaussian_optimal_variance_proxy()
-                if np.isnan(sigma2_opt):
-                    f+=1
-                    print(p1, p2, sigma2_opt)
-    print(f'success rate {(s-f)/s}, total pairs {s}, fail {f}')
+def test_independent_comparison():
+    pairs = [(i/20, j/20) for i in range(1, 19) for j in range(1, 20-i)]
+    rng = np.random.default_rng(20261207)
+    pairs.extend((l, r) for l, m, r in rng.dirichlet([.8, .8, .8], size=60))
+    pairs.extend([(.01, .5), (.001, .8), (.05, .01), (1e-12, 1e-12), (1/16, 5/16)])
+    errors = []
+    for l, r in pairs:
+        v, z = solve(l, r)
+        error = abs(v-independent_max(l, r))
+        errors.append(error)
+        assert error < 3e-10, (l, r)
+        assert v == pytest.approx(direct_h(z, l, r), abs=5e-12)
+        for tilt in (-40, -10, -3, -1, -.01, 0, .01, 1, 3, 10, 40):
+            assert direct_h(tilt, l, r) <= v+3e-12, (l, r, tilt)
+    print(f"Independent two-sided comparison: {len(errors)} laws; max |difference|={max(errors):.3g}")

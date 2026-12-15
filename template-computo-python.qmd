@@ -1,4 +1,4 @@
-# Introduction {#s:1}
+# Introduction {#sec-intro}
 
 A large fraction of theoretical guarantees in machine learning, including generalization bounds, regret bounds in online learning, and confidence intervals in bandit algorithms, rely on concentration inequalities for sums of random variables. In many of these results, randomness is controlled through a sub-Gaussian assumption, which provides exponential tail bounds with variance-like parameters. While this framework is remarkably general, the constants appearing in such bounds often play a crucial quantitative role, especially in non-asymptotic regimes, yet are frequently chosen in a conservative or distribution-agnostic manner.
 
@@ -7,51 +7,49 @@ The sub-Gaussian property, first characterized by @Kahane1960PropritsLD and @bul
 ::: {#def-subgaussian}
 ## Sub-Gaussian variables
 
-A random variable $X$ with finite mean $\mu = \mathbb{E}[X]$ is *sub-Gaussian* if there exists a constant $\sigma^2 > 0$ such that
+A random variable $X$ with finite mean $\mu = \mathbb{E}[X]$ is *sub-Gaussian* if there exists a constant $\sigma^2 \geq 0$ such that
 $$
 \mathbb{E}[\exp(\lambda (X - \mu))] \leq \exp(\lambda^2 \sigma^2/2)
 \quad \text{for all } \lambda \in \mathbb{R}.
 $$
 Such a constant $\sigma^2$ is called a *variance proxy*, and the smallest admissible value,
 $$
-\sigma^2_{\mathrm{opt}}(X) = \inf \left\{ \sigma^2 > 0 \;:\; X \text{ is } \sigma^2\text{-sub-Gaussian} \right\},
+\sigma^2_{\mathrm{opt}}(X) = \inf \left\{ \sigma^2 \geq 0 \;:\; X \text{ is } \sigma^2\text{-sub-Gaussian} \right\},
 $$
 is referred to as the *optimal variance proxy*. A variance proxy is always lower bounded by the variance, and when equality holds, i.e., $\sigma^2_{\mathrm{opt}}(X) = \mathrm{Var}[X]$, the random variable is said to be *strictly sub-Gaussian*.
 :::
 
-From a learning-theoretic perspective, the optimal variance proxy directly governs the tightness of concentration bounds and therefore affects learning rates, exploration bonuses, and confidence widths. Despite this importance, most existing results on optimal variance proxies focus on continuous distributions, including Beta and Dirichlet laws [@marchal2017sub], other bounded distributions such as Kumaraswamy and triangular distributions [@arbel2020strict], as well as truncated Gaussian and exponential models [@barreto2024optimal].
+From a learning-theoretic perspective, the optimal variance proxy governs the tightness of confidence bounds based on a single quadratic majorant of the centered cumulant-generating function. Existing results include Beta and Dirichlet laws [@marchal2017sub], other bounded distributions such as Kumaraswamy and triangular distributions [@arbel2020strict], as well as truncated Gaussian and exponential models [@barreto2024optimal].
 
-In contrast, discrete distributions, which naturally arise in learning from categorical data, discretized rewards, count observations, and combinatorial stochastic processes, remain comparatively underexplored from the viewpoint of optimal sub-Gaussian constants. The canonical example is the Bernoulli distribution. For a Bernoulli random variable supported on $\{0,1\}$ with parameter $p$, @Kearns1998LargeDM derived the following tight inequality for the moment-generating function:
+Discrete distributions arise in learning from categorical data, discretized rewards, count observations, and combinatorial stochastic processes. Tools for studying their sub-Gaussian behavior include concentration results on graphs [@bht2006] and general criteria for strict sub-Gaussianity [@bobkov2024strictly]. The canonical example is the Bernoulli distribution. For a Bernoulli random variable supported on $\{0,1\}$ with parameter $p$, @Kearns1998LargeDM identified the following sharp bound. Proofs are given by @bht2006 [Proposition 2.1], @berend2013concentration [Theorem 3.2], and @buldygin2013sub.
 $$
 (1-p)e^{-\lambda p}+pe^{\lambda(1-p)}\leq\exp\left(\frac{1-2p}{4\ln((1-p)/p)}\lambda^2\right),
 \quad p\in[0,1],\,\,\lambda\in\mathbb{R},
 $$ {#eq-KS}
 which yields an explicit expression for the optimal variance proxy. This result has important implications in learning theory, as it immediately transfers to binomial sums and empirical averages of Bernoulli observations.
 
-A natural question is whether such sharp characterizations extend beyond the Bernoulli case. More generally, discrete observations in learning are often modeled by categorical distributions with multiple atoms, yet obtaining tight sub-Gaussian parameters for such distributions appears challenging in full generality. In this work, we take a step in this direction by studying discrete distributions with three equally spaced support points. This setting is the minimal non-Bernoulli discrete model exhibiting nontrivial sub-Gaussian behavior, including phase transitions between strict and non-strict sub-Gaussianity, and admits both symmetric and asymmetric configurations. To the best of our knowledge, the general $N$-mass case appears to be largely intractable, except for the uniform case that we analyze here (see @fig-distrib-plots).
+A natural question is whether such sharp characterizations extend beyond the Bernoulli case. More generally, discrete observations in learning are often modeled by categorical distributions with multiple atoms, yet obtaining tight sub-Gaussian parameters for such distributions appears challenging in full generality. In this work, we take a step in this direction by studying discrete distributions with three equally spaced support points. This is the smallest support beyond the Bernoulli case exhibiting nontrivial sub-Gaussian behavior, including phase transitions between strict and non-strict sub-Gaussianity, and admits both symmetric and asymmetric configurations. We also give a direct proof of the known equally spaced uniform case (see @fig-distrib-plots).
 
 **Implications for learning and bandits.**
 Beyond their intrinsic probabilistic interest, the results of this paper have direct consequences for learning-theoretic guarantees that rely on concentration inequalities. In many learning problems, including empirical risk minimization and stochastic bandits, noise is modeled as sub-Gaussian with a variance proxy that is chosen conservatively, often ignoring the fine structure of the underlying distribution. Our results show that, for discrete observations with few support points, this variance proxy can be characterized exactly, and in several regimes coincides with the variance itself.
 
-As a concrete illustration, we show how the optimal sub-Gaussian variance proxies derived in this work can be plugged into standard confidence bounds for empirical means, leading to tighter confidence intervals for discrete-valued rewards. In the context of stochastic multi-armed bandits with discrete reward distributions, this yields sharper exploration bonuses and improved constants in regret bounds for classical algorithms, without altering their structure. This application highlights how refined probabilistic analysis of discrete noise models can translate into tangible improvements in learning-theoretic performance guarantees. Note that this refinement of the probabilistic layer underlying standard learning guarantees does not require algorithmic modifications.
+As a concrete illustration, we show how the optimal sub-Gaussian variance proxies derived in this work enter standard confidence bounds for empirical means. In stochastic multi-armed bandits we specify the exploration bonus of a UCB policy supplied with arm-specific proxies. Finally, we compare two binary classifiers in a setting where unlabeled predictions carry information about how often they disagree, while the difference in accuracy remains unknown.
 
 ::: {#fig-distrib-plots}
-![](figures/distrib-plots.pdf){width=100%}
+![](figures/distrib-plots.png){width=100%}
 
-Probability mass function of the discrete distributions covered in the paper.
+Probability mass functions of the discrete distributions covered in the paper.
 :::
 
 **Contributions and outline.**
 
-We first provide in @sec-charac a general characterization of the optimal sub-Gaussian variance proxy for random variables with bounded moment-generating functions. This characterization leads to a practical computational procedure based on the identification of critical points of an associated variational function (@thm-GeneralCharac) with refined results when the number of critical points is small (@prp-g2zeros and @prp-LemmaMerged).
+We first provide in @sec-charac a general characterization of the optimal sub-Gaussian variance proxy for random variables with centered cumulant-generating functions growing subquadratically at both infinities, extending the bounded-law characterization of @arbel2020strict. This characterization leads to a practical computational procedure based on the identification of critical points of an associated variational function (@thm-GeneralCharac) with refined results when the number of critical points is small (@prp-g2zeros and @prp-LemmaMerged).
 
-We then apply this framework to discrete distributions that naturally arise in learning-theoretic models. In @sec-3-mass, we analyze three-point distributions, extending the classical Bernoulli case. In the symmetric setting, @thm-TheoSymmetric3mass reveals a sharp phase transition: for probabilities $p \geq \frac{1}{6}$, the distribution is strictly sub-Gaussian, whereas for $p < \frac{1}{6}$ it is not, and the optimal variance proxy is characterized by an explicit system of equations. In the asymmetric case, we identify two regimes depending on the mass of the central atom, and derive closed-form expressions in one of them (@thm-regime1). In @sec-uniform, we further show that the discrete uniform distribution on $N$ equally spaced points is strictly sub-Gaussian for all $N \geq 2$.
+We then apply this framework to discrete distributions that naturally arise in learning-theoretic models. In @sec-3-mass, we analyze three-point distributions, extending the classical Bernoulli case. In the symmetric setting, @thm-TheoSymmetric3mass reveals a sharp phase transition: for probabilities $p \geq \frac{1}{6}$, the distribution is strictly sub-Gaussian, whereas for $0 < p < \frac{1}{6}$ it is not, and the optimal variance proxy is characterized by an explicit system of equations. In the asymmetric case, we identify two regimes depending on the mass of the central atom, and derive closed-form expressions in one of them (@thm-regime1). In @sec-uniform, we give a direct proof of the known fact that the discrete uniform distribution on $N$ equally spaced points is strictly sub-Gaussian for all $N \geq 2$.
 
 Building on these results, we demonstrate in @sec-applications how the optimal variance
 proxies derived in this work can be incorporated into standard learning-theoretic guarantees.
-We show that plugging these proxies into classical concentration inequalities yields tighter
-confidence bounds for empirical means, and we illustrate the impact of this refinement on regret
-bounds for stochastic multi-armed bandits, without modifying the underlying algorithms.
+We illustrate their effect on confidence bounds for empirical means, on the regret bound of a UCB policy that uses these proxies, and on the comparison of two classifiers from paired observations.
 
 Finally, we describe in @sec-software the open-source Python package we developed to support reproducibility, which combines analytical and numerical approaches to compute optimal sub-Gaussian variance proxies across a wide range of distributions, with direct applicability to learning-theoretic problems.
 
@@ -103,8 +101,8 @@ $$
 \;\Big|\;
 \lambda_c M_Y'(\lambda_c) - 2 M_Y(\lambda_c) = 0
 \ \text{and}\
-\lambda_c \text{ local minimum of }
-g_Y\Big(.;\sigma^2 = \tfrac{M_Y'(\lambda_c)}{\lambda_c}\Big)
+\lambda_c \text{ is a local minimum of }
+g_Y\Big(\cdot;\tfrac{M_Y'(\lambda_c)}{\lambda_c}\Big)
 \Big\},
 $$
 $$
@@ -127,36 +125,37 @@ Let us first make the following observation.
 
 If the cumulant-generating function $M_Y$ is a smooth function and satisfies
 $M_Y(\lambda) \overset{\lambda \to \pm\infty}{=} o(\lambda^2)$, then $Y$ is
-*sub-Gaussian* and
-$\lim_{\lambda\to \pm\infty} g_Y(\lambda;\sigma^2) = +\infty$,
-$\lim_{\lambda\to \pm\infty} g'_Y(\lambda;\sigma^2) = \pm\infty$, and
-$\lim_{\lambda\to \pm\infty} g^{(2)}_Y(\lambda;\sigma^2) = \sigma^2$.
+*sub-Gaussian*. For every fixed $\sigma^2>0$,
+$\lim_{\lambda\to \pm\infty} g_Y(\lambda;\sigma^2) = +\infty$ and
+$\lim_{\lambda\to \pm\infty} g'_Y(\lambda;\sigma^2) = \pm\infty$.
+If $Y$ is bounded, then also $\lim_{\lambda\to \pm\infty}g_Y^{(2)}(\lambda;\sigma^2)=\sigma^2$.
 :::
 
 ::: {#fig-ImageTheorem2}
 ![](figures/illustration_thm21.png){width=100%}
 
 Illustration of @thm-GeneralCharac with parameters
-$p_1 = 0.05$ and $p_2 = 0.01$ (see Section \ref{subsec-asymmthreepoints}.
+$p_1 = 0.05$ and $p_2 = 0.01$ (see @sec-asymmthreepoints).
 The black curve represents the function
 $\lambda \mapsto \lambda M_Y'(\lambda) - 2 M_Y(\lambda)$
 of @eq-sys-eq.
-The green/red box plots represent the local behavior of
+The green/red insets represent the local behavior of
 $\lambda \mapsto g_Y\!\left(\lambda;\sigma^2 = \frac{M_Y'(\lambda^*)}{\lambda^*}\right)$
 at each zero $\lambda^*$ of the black curve to decide whether $\lambda^*$ is a
 local minimum of $g_Y$ (in green) or not (in red).
+The zero $\lambda^* = \ln 5$ is a local maximum (in red) and is therefore discarded.
 In this example,
-$\mathcal{L}_c^* = \{\lambda_{c_1} \approx -5.41,\; \lambda_{c_2} \approx 9.09\}$
+$\mathcal{L}_c^* = \{\lambda_{c_1} \approx -5.801,\; \lambda_{c_2} \approx 8.697\}$
 yielding
-$\mathcal{S}_c^* = \{s_{c_1} \approx 0.17,\; s_{c_2} \approx 0.11\}$
-while $\operatorname{Var}[Y] \approx 0.059$.
+$\mathcal{S}_c^* = \{s_{c_1} \approx 0.156,\; s_{c_2} \approx 0.118\}$
+while $\operatorname{Var}[Y] \approx 0.058$.
 The optimal variance proxy is thus
-$\sigma_{\mathrm{opt}}^2 = s_{c_1} \approx 0.17$.
+$\sigma_{\mathrm{opt}}^2 = s_{c_1} \approx 0.156$.
 :::
 
 
-Our first main theoretical result is the following theorem that uses the sets
-$\mathcal{S}_c^*$ to characterize the optimal variance proxy, as illustrated in
+Our first main theoretical result is the following theorem, which uses the sets
+$\mathcal{S}_c$ and $\mathcal{S}_c^*$ to characterize the optimal variance proxy, as illustrated in
 @fig-ImageTheorem2.
 
 ::: {#thm-GeneralCharac} 
@@ -173,6 +172,7 @@ $$
 \sup \mathcal{S}_c^*
 \right\}.
 $$
+with the convention $\sup\varnothing=-\infty$.
 :::
 
 ::: {#rem-GeneralCharac-1}
@@ -181,16 +181,13 @@ $$
 The main advantage of the characterization of the optimal variance proxy by
 @thm-GeneralCharac is that it provides a numerical way to obtain the optimal
 variance proxy in practice. Indeed, in order to determine it, one can numerically
-solve for the equation
+solve the equation
 $\lambda M_Y'(\lambda) - 2 M_Y(\lambda) = 0$.
-When numerical solutions are found, one should check numerically if $\lambda$ is
-a local minimum of
-$g_Y\!\left(.;\sigma^2 = M_Y'(\lambda)/\lambda\right)$
-(a sufficient condition being that
-$g_Y^{(2)}\!\left(\lambda;\sigma^2 = M_Y'(\lambda)/\lambda\right) > 0$).
-Collecting all solutions, one then selects the optimal variance proxy by looking
-at the maximal values of $M_Y'(\lambda)/\lambda$ that can easily be computed
-numerically. In practice, such an algorithm is particularly efficient if the
+For each nonzero root $\lambda_c$, we set $s_c=M_Y'(\lambda_c)/\lambda_c$. Since $g_Y(\lambda_c;s_c)=g'_Y(\lambda_c;s_c)=0$, a first step is to check the sign of
+$$
+ g_Y^{(2)}(\lambda_c;s_c)=s_c-M_Y^{(2)}(\lambda_c).
+$$
+If it is positive, $\lambda_c$ is a strict local minimum; if it is negative, the root can be discarded. When the second derivative vanishes, one can either examine the local sign of $g_Y(\cdot;s_c)$ directly or simply keep the root when taking the maximum. Note that, as the proof shows, comparing all stationary values with the variance would also give the optimal proxy; the local-minimum condition simply allows us to restrict this comparison to $\mathcal S_c$. This procedure is particularly efficient if the
 number of solutions of
 $\lambda M_Y'(\lambda) - 2 M_Y(\lambda) = 0$
 is low, and if one can bound the intervals on which to look for numerical
@@ -201,67 +198,46 @@ solutions.
 ## 
 
 In practice, for a given family of distributions, one should study the elements
-of $\mathcal{L}_c^*$. If $\mathcal{L}_c^*$ is non-empty, one should compare its
-elements with the corresponding values of $s_c$ to select the optimal variance
-proxy. This strategy is particularly efficient when $\mathcal{L}_c^*$ contains
-very few elements or when these elements can be explicitly expressed in
-closed-forms.
+of $\mathcal{L}_c^*$. Note that these elements need not be located symmetrically about zero, even when the support is symmetric, so that both half-lines must be taken into account when comparing the corresponding values in $\mathcal S_c$.
 :::
 
-The main numerical and theoretical difficulty in studying elements of
-$\mathcal{L}_c^*$ is the fact that they must be local minima of
-$g_Y(.;\sigma^2)$. This property is tricky to verify because the second
-derivative may also vanish at these points, making the analysis complicated.
-However, when $g_Y^{(2)}(.;\sigma^2)$ has very few zeros, it is possible to study
-its sign and thus remove this complication.
+The main numerical difficulty is to make sure that no candidate achieving the global maximum is missed. When $g_Y^{(2)}(\cdot;\sigma^2)$ has very few zeros, its sign provides additional information about tangencies.
 
 ::: {#prp-g2zeros}
 ## Case when $g_Y^{(2)}$ has at most one zero on a half-line
 
 Assume that $M_Y$ is a smooth function and that
 $M_Y(\lambda) \overset{\lambda\to \pm\infty}{=} o(\lambda^2)$.
-Assume that $g_Y^{(2)}(.;\sigma^2)$ has no or one zero on $\mathbb{R}_+^*$ for some
-$\sigma^2 \geq \operatorname{Var}[Y]$, then $g_Y(.;\sigma^2)$ is positive on
+If $g_Y^{(2)}(\cdot;\sigma^2)$ has at most one zero on $\mathbb{R}_+^*$ for some
+$\sigma^2 > \operatorname{Var}[Y]$, then $g_Y(\cdot;\sigma^2)$ is positive on
 $\mathbb{R}_+^*$. A similar result holds for $\mathbb{R}_-^*$.
 :::
 
 Unfortunately the situation becomes more involved when
-$g_Y^{(2)}(.;\sigma^2)$ has more than one zero on a half-line. However, we can still
-get information when $g_Y^{(2)}(.;\sigma^2)$ has exactly two zeros on a half-line.
-Two cases are studied in @lem-numberA1 and @lem-numberA2 provided in appendix
-@sec-appendix-A which can be put together to obtain the following
-proposition.
+$g_Y^{(2)}(\cdot;\sigma^2)$ has more than one zero on a half-line. However, we can still
+deduce more when $g_Y^{(2)}(\cdot;\sigma^2)$ has exactly two zeros on a half-line.
+The two cases studied in @lem-numberA1 and @lem-numberA2 in @sec-appendix-A give the following proposition.
 
 ::: {#prp-LemmaMerged}
-## Case when $g_Y^{(2)}$ has exactly two zeros on a half-line
+## Case when $g_Y^{(2)}$ has at most two zeros on a half-line
 
 Assume that $M_Y$ is a smooth function and that
 $M_Y(\lambda) \overset{\lambda\to \pm\infty}{=} o(\lambda^2)$.
-Also assume that for any $\sigma^2 > 0$,
-$g_Y^{(2)}(.;\sigma^2)$ has exactly two zeros
-$(\lambda_1(\sigma), \lambda_2(\sigma))$ such that
-$0 < \lambda_1(\sigma) < \lambda_2(\sigma)$.
-Then, with a similar result on $\mathbb{R}_-$:
-
-- The equations $g_Y(\lambda,\sigma^2) = 0 = g_Y'(\lambda,\sigma^2)$ have at most
-  one solution on $\mathbb{R}_+^* \times \mathbb{R}_+^*$. When it exists, this
-  unique solution $(\lambda_0,\sigma_c^2)$ always satisfies
-  $\sigma_c^2 > \operatorname{Var}[Y]$.
-
-- $g_Y(.;\sigma^2)$ may only become negative on $\mathbb{R}_+$ if and only if
-  the previous set of equations has exactly one solution
-  $(\lambda_0,\sigma_c^2)$ and $\sigma^2 < \sigma_c^2$.
+Assume that for each $\sigma^2>\operatorname{Var}[Y]$ the function
+$g_Y^{(2)}(\cdot;\sigma^2)$ has at most two zeros on $\mathbb R_+^*$.
+Then the equations $g_Y(\lambda;\sigma^2)=g'_Y(\lambda;\sigma^2)=0$
+have at most one solution on $\mathbb R_+^*\times(\operatorname{Var}[Y],\infty)$.
+If it exists, write it as $(\lambda_c,\sigma_c^2)$. For $\sigma^2>\operatorname{Var}[Y]$,
+$g_Y(\cdot;\sigma^2)$ is nonnegative on $\mathbb R_+$ precisely when $\sigma^2\geq\sigma_c^2$.
+If no such solution exists, it is nonnegative there for every $\sigma^2\geq\operatorname{Var}[Y]$.
+Moreover, if $0<\sigma^2<\operatorname{Var}[Y]$ is such that $g_Y^{(2)}(\cdot;\sigma^2)$ has at most two positive zeros, then $g_Y$ and $g'_Y$ have no common zero on $\mathbb R_+^*$. Similar conclusions hold on $\mathbb R_-$ by reflection.
 :::
 
 @prp-g2zeros and @prp-LemmaMerged are interesting to obtain a characterization of
-the optimal variance proxy when $g_Y^{(2)}(.;\sigma^2)$ has at most two zeros on each
-half-line $\mathbb{R}_\pm^*$. Indeed, in this case the optimal proxy variance is
+the optimal variance proxy when $g_Y^{(2)}(\cdot;\sigma^2)$ has at most two zeros for each $\sigma^2>\operatorname{Var}[Y]$ on each
+half-line $\mathbb{R}_\pm^*$. Indeed, in this case the optimal variance proxy is
 obtained as the maximum of $\operatorname{Var}[Y]$, $\sigma_{c,+}^2$, and
-$\sigma_{c,-}^2$, where $\sigma_{c,+}^2$ (resp. $\sigma_{c,-}^2$) is the unique
-solution, when it exists, of the equations
-$g_Y(\lambda,\sigma^2) = 0 = g_Y'(\lambda,\sigma^2)$ on $\mathbb{R}_+^*$
-(resp. $\mathbb{R}_-^*$). As we shall see, this situation happens for the
-$3$-mass distributions. It also includes many other standard distributions.
+$\sigma_{c,-}^2$, omitting candidates that do not exist. Here $\sigma_{c,\pm}^2$ denotes a contact value strictly above the variance on the corresponding half-line. For the three-mass distributions studied below, $g_Y^{(2)}$ may have more zeros, and we then locate the contact points directly.
 
 
 # Application to 3-mass distributions  {#sec-3-mass}
@@ -271,31 +247,31 @@ of three-mass discrete distributions supported on $\{-a, 0, a\}$, see
 $\sigma^2_{\mathrm{opt}}$ and to delineate the regimes in which strict
 sub-Gaussianity holds.
 
-In the *symmetric case* Section \ref{subsec-symmthreepoints}, where the outer masses are
+In the *symmetric case* @sec-symmthreepoints, where the outer masses are
 equally weighted, we establish two distinct behaviors. When the parameter
 satisfies $p \geq \tfrac{1}{6}$, the distribution is strictly sub-Gaussian and
 the optimal variance proxy coincides with the variance,
-$\sigma^2_{\mathrm{opt}} = \mathrm{Var}[X] = 2p$.
-In contrast, for $p < \tfrac{1}{6}$, strict sub-Gaussianity fails, and the
+$\sigma^2_{\mathrm{opt}} = \mathrm{Var}[X] = 2pa^2$.
+For $0 < p < \tfrac{1}{6}$, strict sub-Gaussianity fails, and the
 optimal variance proxy is determined by a critical parameter $\lambda_c > 0$
 solving a coupled system of equations (@thm-TheoSymmetric3mass).
 
-In the *asymmetric case* Section \ref{subsec-asymmthreepoints}, where the mass probabilities
+In the *asymmetric case* @sec-asymmthreepoints, where the mass probabilities
 at $-a$ and $a$ are not equal, the situation is more intricate. If the central
 mass satisfies $p_3 \leq 4\sqrt{p_1 p_2}$, then an explicit closed-form
 expression is available (@thm-regime1 and
 @cor-strict-sub-gaussianity-regime1),
-$\sigma^2_{\mathrm{opt}} = 2(p_2 - p_1) / \ln\!\left(p_2 / p_1\right)$.
+$\sigma^2_{\mathrm{opt}} = 2a^2(p_2 - p_1) / \ln\!\left(p_2 / p_1\right)$.
 When $p_3 > 4\sqrt{p_1 p_2}$, the characterization of $\sigma^2_{\mathrm{opt}}$
 requires the analysis of a nonlinear equation whose solution yields the critical
 value determining the transition between variance proxies
 (@thm-TheoRegime2).
 
-## Symmetric 3-mass distribution {#subsec-symmthreepoints} 
+## Symmetric 3-mass distribution {#sec-symmthreepoints} 
 
 Let $X$ be a discrete random variable on the set $\{-a,0,a\}$, $a>0$ and $\mathbb{P}(X=-a)=p\,,\, \mathbb{P}(X=0)=1-2p\,,\, \mathbb{P}(X=a)=p$, 
 where $p\in \left( 0,\frac{1}{2}\right)$, see @fig-distrib-plots(a).
-We may define $Y=\frac{1}{a}X$ and use the fact that $\sigma_{\mathrm{opt}}[Y]=\frac{1}{a}\, \sigma_{\mathrm{opt}}[X]$. Thus, we may restrict to $a=1$. We have $\mu:=\mathbb{E}[Y]=0\,\,,\,\, \sigma^2:=\operatorname{Var}[Y]=2p$. In the special case where $p=\frac{1}{2}$ the random variable $X$ reduces to the symmetric Rademacher distribution, which is known to be strictly sub-Gaussian. 
+We may define $Y=\frac{1}{a}X$ and use the fact that $\sigma_{\mathrm{opt}}[Y]=\frac{1}{a}\, \sigma_{\mathrm{opt}}[X]$. Thus, we may restrict to $a=1$. We have $\mu:=\mathbb{E}[Y]=0\,\,,\,\, \operatorname{Var}[Y]=2p$. At $p=0$, the law is constant and its optimal proxy is zero. In the special case where $p=\frac{1}{2}$ the random variable $X$ reduces to the symmetric Rademacher distribution, which is known to be strictly sub-Gaussian. 
 For any $\sigma>0$, we have that $\sigma^2$ is a variance proxy of $Y$ if and only if
 $$
 \mathbb{E}\!\left[e^{\lambda(Y-\mu)}\right]
@@ -347,21 +323,21 @@ g^{(3)}_{\sigma,p}(\lambda)
 \end{aligned}
 $$
 Observe that for all $\lambda \in \mathbb{R}$,
-$N_p(\lambda) := 4p^2 + 4p - 1 + 2p(1-2p)\cosh \lambda \geq 1$, and that 
+$N_p(\lambda) := 4p^2 + 4p - 1 + 2p(1-2p)\cosh \lambda \geq N_p(0)=6p-1$, and that 
 $g^{(3)}_{\sigma,p}(0)=0$; thus, $g^{(3)}_{\sigma,p}$ and $N_p$ have the
-same sign on $\mathbb{R}_+$; since $N_p'(\lambda) = 2p(1-2p)\sinh \lambda$,
+same sign on $(0,\infty)$; since $N_p'(\lambda) = 2p(1-2p)\sinh \lambda$,
 we get that $N_p$ is a strictly increasing function on $\mathbb{R}_+$; 
 since $N_p(0)=6p-1$, we get two distinct cases.
 
 
-\noindent\textbf{First, $p \geq \tfrac{1}{6}$.}
-In this case, $N_p$ is a positive function on $\mathbb{R}_+$ and so is $g^{(3)}_{\sigma,p}$. It follows that $g^{(2)}_{\sigma,p}$ is a strictly increasing function on $\mathbb{R}_+$. Since $g^{(2)}_{\sigma,p}(0)=\sigma^2-2p\geq 0$, we conclude that $g^{(2)}_{\sigma,p}$ is positive on $\mathbb{R}_+$. Thus $g'_{\sigma,p}$ is a strictly increasing function on $\mathbb{R}_+$. Furthermore, since $g'_{\sigma,p}(0)=0$, we obtain that $g'_{\sigma,p}$ is positive on $\mathbb{R}_+$ and therefore $g_{\sigma,p}$ is an increasing function on $\mathbb{R}_+$. Finally, since $g_{\sigma,p}(0)=0$, we conclude that $g_{\sigma,p}$ is positive on $\mathbb{R}_+$ so that $\sigma$ is a variance proxy. This argument is valid for any $\sigma^2 \geq \operatorname{Var}[Y]=2p$, so that $\sigma^2_{\mathrm{opt}}[Y]=\operatorname{Var}[Y]=2p$, i.e.\ $Y$ is strictly sub-Gaussian.
+**First**, $p \geq \tfrac{1}{6}$.
+In this case, $N_p$ is a positive function on $(0,\infty)$ and so is $g^{(3)}_{\sigma,p}$. It follows that $g^{(2)}_{\sigma,p}$ is a strictly increasing function on $(0,\infty)$. Since $g^{(2)}_{\sigma,p}(0)=\sigma^2-2p\geq 0$, we conclude that $g^{(2)}_{\sigma,p}$ is positive on $(0,\infty)$. Thus $g'_{\sigma,p}$ is a strictly increasing function on $(0,\infty)$. Furthermore, since $g'_{\sigma,p}(0)=0$, we obtain that $g'_{\sigma,p}$ is positive on $(0,\infty)$ and therefore $g_{\sigma,p}$ is an increasing function on $(0,\infty)$. Finally, since $g_{\sigma,p}(0)=0$, we conclude that $g_{\sigma,p}$ is positive on $(0,\infty)$ so that $\sigma^2$ is a variance proxy. This argument is valid for any $\sigma^2 \geq \operatorname{Var}[Y]=2p$, so that $\sigma^2_{\mathrm{opt}}[Y]=\operatorname{Var}[Y]=2p$, i.e.\ $Y$ is strictly sub-Gaussian.
 
 \medskip
 
-**Second**, $p<\frac{1}{6}$: In this case, $N_{p}(0)<0$, and $N_{p}$ is increasing on $\mathbb{R}_+$, tending to $+\infty$ when $\lambda\to +\infty$. Thus, since $N_{p}$ is a smooth function, there exists a unique $\lambda_0=\operatorname{arcosh}\left(\frac{1-4p-4p^2}{2p(1-2p)}\right)>0$ such that $N_{p}(\lambda_0)=0$. Moreover $N_{p}$ is strictly negative on $(0,\lambda_0)$ and strictly positive on $(\lambda_0,+\infty)$. These properties immediately extend to $g_{\sigma,p}^{(3)}$. Consequently, $g_{\sigma,p}^{(2)}$ is strictly decreasing on $(0,\lambda_0)$ and strictly increasing on $(\lambda_0,+\infty)$. In addition, we have $g_{\sigma,p}^{(2)}(0)=\sigma^2-2p\geq 0$ and $g_{\sigma,p}^{(2)}(\lambda_0)=\sigma^2-\frac{(1-2p)^2}{4(1-4p)}$ and $g_{\sigma,p}^{(2)}(+\infty)=\sigma^2>0$. Note that if $\sigma^2\geq \frac{(1-2p)^2}{4(1-4p)}$ then $g^{(2)}_{\sigma,p}$ is positive on $\mathbb{R}_+$ and then it is straightforward to prove that $\sigma$ is a variance proxy using the same final steps as the case $p\geq\frac{1}{6}$. Thus, we obtain the following upper bound for the optimal variance proxy of $Y$:
+**Second**, $p<\frac{1}{6}$: In this case, $N_{p}(0)<0$, and $N_{p}$ is increasing on $\mathbb{R}_+$, tending to $+\infty$ when $\lambda\to +\infty$. Thus, since $N_{p}$ is a smooth function, there exists a unique $\lambda_0=\operatorname{arcosh}\left(\frac{1-4p-4p^2}{2p(1-2p)}\right)>0$ such that $N_{p}(\lambda_0)=0$. Moreover $N_{p}$ is strictly negative on $(0,\lambda_0)$ and strictly positive on $(\lambda_0,+\infty)$. These properties immediately extend to $g_{\sigma,p}^{(3)}$. Consequently, $g_{\sigma,p}^{(2)}$ is strictly decreasing on $(0,\lambda_0)$ and strictly increasing on $(\lambda_0,+\infty)$. In addition, we have $g_{\sigma,p}^{(2)}(0)=\sigma^2-2p\geq 0$ and $g_{\sigma,p}^{(2)}(\lambda_0)=\sigma^2-\frac{(1-2p)^2}{4(1-4p)}$ and $g_{\sigma,p}^{(2)}(+\infty)=\sigma^2>0$. Note that if $\sigma^2\geq \frac{(1-2p)^2}{4(1-4p)}$ then $g^{(2)}_{\sigma,p}$ is nonnegative on $\mathbb{R}_+$ and then it is straightforward to prove that $\sigma^2$ is a variance proxy using the same final steps as the case $p\geq\frac{1}{6}$. Thus, we obtain the following upper bound for the optimal variance proxy of $Y$:
 $$\sigma_{1}^2(p):=\frac{(1-2p)^2}{4(1-4p)}.$$ {#eq-sigma1}
-Consequently $\sigma^2=2p$ is no longer a variance proxy because $g'_{\sigma,p}$ would become strictly decreasing on $(0,\lambda_0)$ and thus strictly negative on this interval (because $g'_{\sigma,p}(0)=0$) and so $g_{\sigma,p}$ would be negative on $(0,\lambda_0)$ (again because $g_{\sigma,p}(0)=0)$. This proves that for $p<\frac{1}{6}$, $Y$ is not strictly sub-Gaussian.
+At $\sigma^2=2p$, the curvature starts at zero and decreases on $(0,\lambda_0)$. Thus $\sigma^2=2p$ is not a variance proxy because $g'_{\sigma,p}$ would become strictly decreasing on $(0,\lambda_0)$ and thus strictly negative on this interval (because $g'_{\sigma,p}(0)=0$) and so $g_{\sigma,p}$ would be negative on $(0,\lambda_0)$ (again because $g_{\sigma,p}(0)=0$). This proves that for $p<\frac{1}{6}$, $Y$ is not strictly sub-Gaussian.
 
 We now analyze the case $p<\frac{1}{6}$. As mentioned above, we shall now only consider $2p<\sigma^2<\frac{(1-2p)^2}{4(1-4p)}$. The previous analysis implies that there exists a unique pair $(\lambda_1,\lambda_2)$ such that $0<\lambda_1<\lambda_0<\lambda_2$ and $g_{\sigma,p}^{(2)}(\lambda_1)=g_{\sigma,p}^{(2)}(\lambda_2)=0$. Moreover, $g_{\sigma,p}^{(2)}$ is strictly positive on $(0,\lambda_1)\cup(\lambda_2,+\infty)$ and strictly negative on $(\lambda_1,\lambda_2)$. 
 Note that we have explicitly:
@@ -371,34 +347,37 @@ $$
 \lambda_2(\sigma)&:=\operatorname{arcosh}\left(  \frac{(1-2p)(1-2\sigma^2)+\sqrt{(1-2p)^2-4(1-4p)\sigma^2 } }{4p\sigma^2}\right).
 \end{aligned}
 $$
-This implies that $g_{\sigma,p}'$ is increasing on $(0,\lambda_1)$, then decreasing on $(\lambda_1,\lambda_2)$ and finally increasing on $(\lambda_2,+\infty)$. Since $g_{\sigma,p}'(0)=0$ and $g_{\sigma,p}'(+\infty)=+\infty$, the sign of $g_{\sigma,p}'$ is determined by the sign of $g_{\sigma,p}'(\lambda_2)$. Note also that a straightforward computation implies that $g_{\sigma,p}'(\lambda_0)=\sigma^2 \lambda_0\sqrt{(1-6p)(1+2p)(1-4p)}>0$. There are only two cases that we now study.
+This implies that $g_{\sigma,p}'$ is increasing on $(0,\lambda_1)$, then decreasing on $(\lambda_1,\lambda_2)$ and finally increasing on $(\lambda_2,+\infty)$. Since $g_{\sigma,p}'(0)=0$ and $g_{\sigma,p}'(+\infty)=+\infty$, the sign of $g_{\sigma,p}'$ is determined by the sign of $g_{\sigma,p}'(\lambda_2)$.
 
 
-\medskip
-**Case when $g_{\sigma,p}'(\lambda_2)\geq 0$**: then $g_{\sigma,p}'$ is positive on $\mathbb{R}_+$ so that $g_{\sigma,p}$ is positive on $\mathbb{R}_+$ and thus $\sigma$ is a variance proxy. Thus an upper bound is $\sigma^2_{2}$ that is the unique solution in $\left(2p,\frac{(1-2p)^2}{4(1-4p)}\right)$ of 
-$$\sigma^2_{2}(p)=\frac{2p\sinh\lambda_2(\sigma_{2}(p))}{\lambda_2(\sigma_{2}(p)) (1+2p\cosh \lambda_2(\sigma_{2}(p))-2p) }.$$ {#eq-sigma2}
+To locate the contact point without assuming anything about the sign of $g'_{\sigma,p}(\lambda_0)$, we write $M=M_Y$ and $H(\lambda)=\lambda M'(\lambda)-2M(\lambda)$. Then $H(0)=H'(0)=0$ and $H''(\lambda)=\lambda M^{(3)}(\lambda)=-\lambda g_{\sigma,p}^{(3)}(\lambda)$, so that $H'$ increases up to $\lambda_0$ and then strictly decreases to $-1$, since $M'(\lambda)\to1$ and $\lambda M''(\lambda)\to0$. Moreover, $H(\lambda)=-\lambda+O(1)$ as $\lambda\to+\infty$, and therefore $H$ has exactly one positive zero $\lambda_c>\lambda_0$. Since the derivative of $2M(\lambda)/\lambda^2$ is $2H(\lambda)/\lambda^3$, the maximum of this quotient is attained at $\pm\lambda_c$.
 
-**Case when $g_{\sigma,p}'(\lambda_2)<0$**: then there exists a unique pair $(\lambda_3,\lambda_4)$ such that $\lambda_0<\lambda_3<\lambda_2<\lambda_4$ and $g_{\sigma,p}'(\lambda_3)=g_{\sigma,p}'(\lambda_4)=0$. Moreover, $g_{\sigma,p}'$ is positive on $(0,\lambda_3)\cup(\lambda_4,+\infty)$ and negative on $(\lambda_3,\lambda_4)$. This implies that $g_{\sigma,p}$ increases on $(0,\lambda_3)$, then decreases on $(\lambda_3,\lambda_4)$ and finally increases on $(\lambda_4,+\infty)$. In particular, since $g_{\sigma,p}(0)=0$ and $g_{\sigma,p}(+\infty)=+\infty$, $g_{\sigma,p}$ has only one local maximum $\lambda_3$ and one local minimum $\lambda_4$ on $(0,+\infty)$. Moreover, these local extremum satisfy $0<\lambda_3<\lambda_0<\lambda_4$ and $g_{\sigma,p}(\lambda_3)>0$. Eventually the sign of $g_{\sigma,p}(\lambda_4)$ determines if $\sigma$ is a variance proxy or not. Since $g_{\sigma,p}(\lambda_4)$ is a smooth function of $\sigma$, the critical case corresponding to $\sigma_{\mathrm{opt}}$ may happen only when $g_{\sigma_{\mathrm{opt}},p}(\lambda_4)=0$. Since we know that this critical case is achieved on $\left(2p,\frac{1-4p+4p^2}{4(1-4p)}\right)$ we conclude with the following statement.
+The intermediate upper bound $\sigma_2^2(p)$ shown in @fig-3-mass-illustrations admits a similar characterization. Let $x_2>\lambda_0$ denote the unique positive zero of $H'(x)=xM''(x)-M'(x)$. Then
+$$
+ \sigma_2^2(p)=\max_{x>0}\frac{M'(x)}x
+ =\frac{2p\sinh x_2}{x_2(1+2p\cosh x_2-2p)} .
+$$ {#eq-sigma2}
+Indeed, $H'(x)/x^2$ is the derivative of $M'(x)/x$, and at this maximum $\sigma_2^2=M''(x_2)$, so that $x_2$ coincides with the larger curvature zero $\lambda_2(\sigma_2)$ introduced above. Furthermore, $2M(x)/x^2$ is a weighted average of $M'(u)/u$ over $[0,x]$ with weight $2u/x^2$, while $M'(x)/x$ is the average of $M''$ over the same interval. Since both comparisons are strict at the respective maxima, we obtain $\sigma_{\rm opt}^2(Y)<\sigma_2^2(p)<\sigma_1^2(p)$.
 
 ::: {#fig-3-mass-illustrations layout-ncol=2}
 ![](figures/illustration_symmetric_case.png){width=78%}
 
 ![](figures/illustration_asym_limits.png){width=82%}
 
-Left: Symmetric 3-mass case Section \ref{subsec-symmthreepoints}. Black: Optimal variance proxy $\sigma_{\mathrm{opt}}^{2}$ for $0<p<\frac{1}{6}$. Blue: variance $\operatorname{Var}[Y] = 2p$. Red: upper bound $\sigma_{1}^2(p)$ of @eq-sigma1. Green: upper bound $\sigma_{2}^2(p)$ of @eq-sigma2. Right: Asymmetric 3-mass case (Section \ref{subsec-asymmthreepoints}). Two different regimes depending on the relative weight of the intermediate mass.
+Left: Symmetric 3-mass case @sec-symmthreepoints. Black: Optimal variance proxy $\sigma_{\mathrm{opt}}^{2}$ for $0<p<\frac{1}{6}$. Blue: variance $\operatorname{Var}[Y] = 2p$. Red: upper bound $\sigma_{1}^2(p)$ of @eq-sigma1. Green: upper bound $\sigma_{2}^2(p)$ of @eq-sigma2. Right: Asymmetric 3-mass case (@sec-asymmthreepoints). Two different regimes depending on the relative weight of the intermediate mass.
 :::
 
 ::: {#thm-TheoSymmetric3mass}
 ## Optimal variance proxy for symmetric 3-mass distribution
 
-Let $X$ be a discrete random variable on the set $\{-a,0,a\}$ where $a > 0$ and $\mathbb{P}(X=-a)=p\,,\, \mathbb{P}(X=0)=1-2p\,,\, \mathbb{P}(X=a)=p$ where $p\in \left( 0,\frac{1}{2}\right)$. Then we have two regimes:
+Let $X$ be a discrete random variable on the set $\{-a,0,a\}$ where $a > 0$ and $\mathbb{P}(X=-a)=p\,,\, \mathbb{P}(X=0)=1-2p\,,\, \mathbb{P}(X=a)=p$ where $p\in \left( 0,\frac{1}{2}\right)$. Set $Y=X/a$. The formulas below are stated for $Y$; the corresponding results for $X$ are obtained by multiplying the proxy by $a^2$ and dividing each maximizing tilt by $a$. We distinguish two regimes:
 
 **(i) Strictly sub-Gaussian regime.**
-If $p \in \left[\frac{1}{6}, \frac{1}{2}\right)$, then $X$ is strictly sub-Gaussian, i.e.,
-$$\sigma_{\mathrm{opt}}^{2} = \operatorname{Var}[X] = 2p.$$
+If $p \in \left[\frac{1}{6}, \frac{1}{2}\right)$, then $Y$ is strictly sub-Gaussian, i.e.,
+$$\sigma_{\mathrm{opt}}^{2} = \operatorname{Var}[Y] = 2p.$$
 
 **(ii) Non-strictly sub-Gaussian regime.**
-If $p \in (0,\frac{1}{6})$, then $X$ is not strictly sub-Gaussian. In this case, the optimal variance proxy is characterized by the system
+If $p \in (0,\frac{1}{6})$, then $Y$ is not strictly sub-Gaussian. In this case, the optimal variance proxy is characterized by the system
 $$
 \begin{cases}
 0 = g_{\sigma_{\mathrm{opt}},p}(\lambda_c)
@@ -413,21 +392,23 @@ where $\lambda_c \in (\lambda_0, +\infty)$ is the unique solution with
 $$\lambda_0 = \operatorname{arcosh}\!\Bigg(\frac{1 - 4p - 4p^2}{2p(1 - 2p)}\Bigg) > 0.$$
 :::
 
-Equivalently, the optimal variance proxy of the non-strictly sub-Gaussian regime admits the closed-form
+Equivalently, the optimal variance proxy of the non-strictly sub-Gaussian regime is given by
 $$
 \sigma_{\mathrm{opt}}^{2} = \frac{2p\,\sinh(\lambda_{c})} {\lambda_{c}\,\big(2p\cosh(\lambda_{c}) + 1 - 2p\big)},
 $$
-where $\lambda_c$ is the unique solution of
+where $\lambda_c$ is the unique positive solution of
 $$
 p\,\lambda_{c}\,\sinh(\lambda_{c}) - \big(1 - 2p + 2p\cosh(\lambda_{c})\big) \ln\!\big(1 - 2p + 2p\cosh(\lambda_{c})\big) = 0.
 $$
-In this regime, $\operatorname{Var}[X]=2p < \sigma_{\mathrm{opt}}^{2} < \sigma_1^2=\frac{(1-2p)^2}{4(1-4p)}$.
+In this regime, $\operatorname{Var}[Y]=2p < \sigma_{\mathrm{opt}}^{2} < \sigma_1^2=\frac{(1-2p)^2}{4(1-4p)}$.
+
+Note that the threshold $p=1/6$ can also be deduced from @arbel2020strict [Proposition 3.3 and Section 3.2.1]. Indeed, with $s=2p$, all even moments of $Y$ are equal to $s$. For $s\ge1/3$, they are bounded by the Gaussian moments $(2j-1)!!\,s^j$, since $\prod_{k=2}^j\bigl((2k-1)s\bigr)$ is at least one, whereas for $s<1/3$ the fourth cumulant $s(1-3s)$ is positive.
 
 
-## Asymmetric 3-mass distribution {#subsec-asymmthreepoints}
+## Asymmetric 3-mass distribution {#sec-asymmthreepoints}
 
 Let $X$ be a random variable supported on $\{-a,0,a\}$, $a>0$, and $\mathbb{P}(X=-a)=p_1\,,\, \mathbb{P}(X=0)=p_3 = 1-p_1-p_2\,,\, \mathbb{P}(X=a)=p_2$, 
-where $p_1, p_2, p_3\in \left( 0,1\right)$, see @fig-distrib-plots(b). As before, we may define $Y=\frac{1}{a}X$ and restrict to $a=1$. We also may assume $p_2 \geq p_1$ without loss of generality. We have
+where $p_1, p_2, p_3\in \left( 0,1\right)$, see @fig-distrib-plots(b). As before, we may define $Y=\frac{1}{a}X$ and restrict to $a=1$. We may also assume $p_2 \geq p_1$ without loss of generality. We have
 $\mu:=\mathbb{E}[Y]=-p_1+p_2 \geq 0$ and $\operatorname{Var}[Y]=p_1+p_2-(-p_1+p_2)^2$. 
 We have that $\sigma^2$ is a variance proxy of $Y$ if and only if
 $$\mathbb{E}\big[e^{\lambda Y}\big]=p_1 e^{-\lambda }+ p_2e^{\lambda } +1-p_1-p_2\leq e^{(\frac{\lambda^2\sigma^2}{2}+\lambda \mu)} \,\, ,\,\, \forall \, \lambda\in \mathbb{R}.$$
@@ -450,7 +431,7 @@ $$
 g^{(3)}_{\sigma,p_1,p_2}(\lambda) = \frac{u_1(\lambda)N_{p_1,p_2}(\lambda)}{u_0(\lambda)^3}, \,\,\text{where}\,\, 
 N_{p_1,p_2}(\lambda) := p_3u_0(\lambda)+8p_1p_2-2p_3^2.
 $$ {#eq-g3}
-Observe that $u_0(\lambda)$ is strictly positive on $\mathbb{R}$. Therefore, the function $g_{\sigma,p_1,p_2}^{(3)}$ and $u_1 N_{p_1, p_2}$ share the same sign. We know that $u_1$ changes sign at $\lambda_0 := -\frac{1}{2}\ln(\frac{p_2}{p_1})$ assuming that $p_2\geq p_1$ we have $\lambda_0 \leq 0$. Hence, to determine the sign of $g^{(3)}_{\sigma,p_1,p_2}$, it remains to analyze the sign of $N_{p_1, p_2}$. For this purpose, it is sufficient to study the sign of the polynomial
+Observe that $u_0(\lambda)$ is strictly positive on $\mathbb{R}$. Therefore, the function $g_{\sigma,p_1,p_2}^{(3)}$ and $u_1 N_{p_1, p_2}$ share the same sign. We know that $u_1$ changes sign at $\lambda_0 := -\frac{1}{2}\ln(\frac{p_2}{p_1})$, which is nonpositive when $p_2\geq p_1$. Hence, to determine the sign of $g^{(3)}_{\sigma,p_1,p_2}$, it remains to analyze the sign of $N_{p_1, p_2}$. For this purpose, it is sufficient to study the sign of the polynomial
 $$
 P(X) :=p_2p_3X^2+(8p_1p_2-p_3^2)X+p_1p_3, \text{where}\ X = e^{\lambda} > 0.
 $$ {#eq-P-def}
@@ -469,6 +450,7 @@ In this case, we have the following theorem.
 
 When $p_3\leq 4\sqrt{p_1p_2}$, the optimal variance proxy is given by
 $$\sigma_{\mathrm{opt}}^2= \frac{2(p_2-p_1)}{\ln p_2 - \ln p_1}.$$
+On the diagonal $p_1=p_2=p$, this quotient is understood as its limit $2p$.
 :::
 
 The proof is deferred to the appendix @sec-appendix.
@@ -482,13 +464,13 @@ For $p_3\leq 4\sqrt{p_1p_2}$, the random variable $Y$ is strictly sub-Gaussian i
 :::
 
 ::: {.proof}
-It is obvious from the fact that in this case $\sigma_{\mathrm{opt}}^2=\frac{2(p_2-p_1)}{\ln(p_2/p_1)}\geq \operatorname{Var}[Y]=p_1+p_2-(p_2-p_1)^2$ with equality if and only if $p_1=p_2$.
+When $p_2>p_1$, the proof of @thm-regime1 shows that $g_{\sigma,p_1,p_2}^{(2)}(0)>0$ at the optimal proxy, hence $\sigma_{\rm opt}^2>\operatorname{Var}[Y]$. The case of equal masses is covered by @thm-TheoSymmetric3mass.
 :::
 
 ::: {#fig-g-plot-p1p2-1325}
 ![](figures/g_plot_p1p2_1325.png){width=80%}
 
-Functions $\lambda \mapsto g_{\sigma,p_1,p_2}(\lambda)$ of @eq-gp12 for $(p_1, p_2) = (0.13, 0.25)$, with $\sigma^2$ varying from the upper bound $\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$ in dark red down to the variance $\text{Var}[Y]$ in blue (the function $g$ then becomes locally negative around $\lambda = 0_-$), while the orange curve stands for the optimal proxy variance $\sigma_{\mathrm{opt}}^2= \frac{2(p_2-p_1)}{\ln p_2 - \ln p_1}$. The intermediate curves illustrate the progressive transition from convex behavior around 0 to oscillating behavior.
+Functions $\lambda \mapsto g_{\sigma,p_1,p_2}(\lambda)$ of @eq-gp12 for $(p_1, p_2) = (0.13, 0.25)$, with $\sigma^2$ varying from the upper bound $\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$ in dark red down to the variance $\text{Var}[Y]$ in blue (the function $g$ then becomes locally negative around $\lambda = 0^-$), while the orange curve stands for the optimal variance proxy $\sigma_{\mathrm{opt}}^2= \frac{2(p_2-p_1)}{\ln p_2 - \ln p_1}$. The intermediate curves illustrate the progressive transition from convex behavior around 0 to oscillating behavior.
 :::
 
 ### Case $p_3>4\sqrt{p_1p_2}$
@@ -498,48 +480,60 @@ In this case, the discriminant $\Delta$ defined in @eq-delta-def is positive and
 ::: {#lem-lambda-ordering}
 ## 
 
-Let $p_1, p_2 \in (0,1)$ such that $p_2 \geq p_1$ and $(1-p_1-p_2)^2>16p_1p_2$. Then $N_{p_1,p_2}$ defined in @eq-g3 has exactly two roots which are *positive*.
+Let $p_2\ge p_1>0$, $p_3=1-p_1-p_2>4\sqrt{p_1p_2}$ and set $\rho=p_3/(2\sqrt{p_1p_2})$, $\beta=\operatorname{arcosh}(\rho-2/\rho)$. The roots of $N_{p_1,p_2}$ are $\lambda_-=\lambda_0-\beta$ and $\lambda_+=\lambda_0+\beta$. In particular $\lambda_-<\lambda_0<\lambda_+$ and $\lambda_-+\lambda_+=2\lambda_0=\ln(p_1/p_2)$.
 :::
 
-We now analyze the sign of the function $g_{\sigma,p_1,p_2}(.;\sigma^2)$ separately on $\mathbb{R}_-^*$ and $\mathbb{R}_+^*$. Let us first observe that the discussion made for $\mathbb{R}_-^*$ in the proof of @thm-regime1 is still valid. Thus, $g_{\sigma,p_1,p_2}(.;\sigma^2)$ is non-negative on $\mathbb{R}_-^*$ if and only if $\sigma^2\geq \frac{2(p_2-p_1)}{\ln(p_2/p_1)}$ (see @fig-g-plot-p1p2-1325). Let us now discuss the situation on $\mathbb{R}_+^*$. From @lem-lambda-ordering and @eq-g3 we get that $g^{(3)}$ is negative on $(-\infty,\lambda_0)\cup\left(\lambda_-(\sigma),\lambda_+(\sigma)\right)$ and positive on $(\lambda_0,\lambda_-(\sigma))\cup\left(\lambda_+(\sigma),+\infty\right)$. Consequently, $g^{(2)}_{\sigma,p_1,p_2}(.;\sigma^2)$ is increasing on $(0,\lambda_-)$ and since $g^{(2)}_{\sigma,p_1,p_2}(0;\sigma^2)=0$ is it thus positive on this interval. Then, $g_{\sigma,p_1,p_2}^{(2)}(.;\sigma^2)$ is decreasing on $(\lambda_-(\sigma),\lambda_+(\sigma))$ and then increasing on $(\lambda_+(\sigma),+\infty)$ with $g_{\sigma,p_1,p_2}^{(2)}(+\infty;\sigma^2)=\sigma^2>0$. Thus, there are only two possible cases: either $g_{\sigma,p_1,p_2}^{(2)}(\lambda_+(\sigma);\sigma^2)\geq 0$ and then $g_{\sigma,p_1,p_2}(.;\sigma^2)$ is strictly convex and positive on $\mathbb{R}_+^*$ or $g^{(2)}_{\sigma,p_1,p_2}(\lambda_+(\sigma);\sigma^2)<0$ in which case $g_{\sigma,p_1,p_2}^{(2)}(.;\sigma^2)$ has exactly two zeros $(\lambda_1(\sigma),\lambda_2(\sigma))$ on $\mathbb{R}_+^*$ such that $\lambda_-(\sigma)<\lambda_1(\sigma)<\lambda_+(\sigma)<\lambda_2(\sigma)$. We may thus apply @prp-LemmaMerged whose conclusion depends on the existence of a solution $(\lambda,\sigma^2)\in \left(\lambda_-,+\infty\right)\times \left(\operatorname{Var}[Y],+\infty\right)$ of the equation $g_{\sigma,p_1,p_2}(\lambda;\sigma^2)=0=g_{\sigma,p_1,p_2}'(\lambda;\sigma^2)$. This set of equations is equivalent to
+We now analyze the sign of $g_{\sigma,p_1,p_2}$ on both half-lines. A nonzero contact satisfying $g_{\sigma,p_1,p_2}(\lambda)=g'_{\sigma,p_1,p_2}(\lambda)=0$ gives
 $$
 \sigma^2=\frac{1}{\lambda}\left(\frac{u_1(\lambda)}{u_0(\lambda)}-\mu\right)=\frac{1}{\lambda}\left(p_1-p_2+\frac{p_2e^\lambda-p_1e^{-\lambda}}{p_1e^{-\lambda}+p_2e^{\lambda}+1-p_1-p_2}\right),
 $$
-and $\lambda$ positive solution of
+and $\lambda$ a nonzero solution of
 $$
 \lambda \frac{u_1(\lambda)}{u_0(\lambda)}- 2\ln (u_0(\lambda))+\lambda \mu=0 ,
 $$
 i.e.
 $$F(\lambda):=\lambda u_1(\lambda)-2u_0(\lambda)\ln u_0(\lambda)+ \lambda u_0(\lambda)(p_2-p_1)=0.$$ {#eq-F}
-From @prp-LemmaMerged, $F(\lambda)=0$ has no solution on $\mathbb{R}_+^*$ such that $\sigma^2=\frac{1}{\lambda}\left(\frac{u_1(\lambda)}{u_0(\lambda)}-\mu\right)<\operatorname{Var}[Y]$. Thus, we have two cases detailed in the following theorem.
+For unequal masses, the candidate $2\lambda_0$ always gives the value $2(p_2-p_1)/\ln(p_2/p_1)$ of @thm-regime1. To decide whether this candidate is optimal, we define $f(x)=\ln(\rho+\cosh x)$ and $D(x)=xf'(x)-2(f(x)-f(0))$, and we denote by $d$ the unique positive zero of $D$. By the proof of @thm-TheoSymmetric3mass, applied with the outer mass $1/(2+2\rho)$, we have $0<\beta<d$. In what follows, a maximizing tilt is a maximizer of $2M_Y(\lambda)/\lambda^2$, whose value at $\lambda=0$ is $\operatorname{Var}[Y]$.
 
 ::: {#thm-TheoRegime2}
 ## Optimal variance proxy for $p_3> 4\sqrt{p_1p_2}$
 
-When $p_3> 4\sqrt{p_1p_2}$, the optimal variance proxy depends on the zero of $F$ in @eq-F:
+Let $p_2>p_1>0$ with $p_3>4\sqrt{p_1p_2}$. The optimal variance proxy of $Y$ is given as follows.
 
-- If $F$ has a positive zero $\lambda_c>0$ then @prp-LemmaMerged implies that this zero is unique on $\mathbb{R}_+^*$ and we get that $\sigma_c^2=\frac{1}{\lambda_c}\left(\frac{u_1(\lambda_c)}{u_0(\lambda_c)}-\mu\right)\geq\operatorname{Var}[Y]$. @thm-GeneralCharac implies that the optimal variance proxy is given by
+- For $-\beta<\lambda_0<0$ (resp. $-d<\lambda_0<-\beta$), @eq-F has exactly one root $\lambda_c$ in $(\lambda_0+\beta,\infty)$ (resp. in $(\lambda_0,\lambda_0+\beta)$). This root is the unique maximizing tilt and
+  $$
+   \sigma_{\rm opt}^2=\frac{1}{\lambda_c}\left(\frac{u_1(\lambda_c)}{u_0(\lambda_c)}-\mu\right).
+  $$
+- For $\lambda_0=-\beta$, $\sigma_{\rm opt}^2=\operatorname{Var}[Y]$, and the only maximizing tilt is zero.
+- For $\lambda_0\le-d$, $\sigma_{\rm opt}^2=\frac{2(p_2-p_1)}{\ln(p_2/p_1)}$, attained at $2\lambda_0$, and also at $\lambda_0$ when $\lambda_0=-d$.
+
+Moreover, the condition $\lambda_0\le-d$ is equivalent to
 $$
-\sigma_{\mathrm{opt}}^2=\max\left(\frac{2(p_2-p_1)}{\ln(p_2/p_1)}, \frac{1}{\lambda_c}\left(\frac{u_1(\lambda_c)}{u_0(\lambda_c)}-(p_2-p_1)\right) \right).
+ \frac{p_2-p_1}{2}\ln\frac{p_2}{p_1}+2\ln\!\bigl(p_3+2\sqrt{p_1p_2}\bigr)\le0 .
 $$
-- If $F$ has no zero on $\mathbb{R}_+^*$ then $g_{\sigma,p_1,p_2}(.;\sigma^2)$ is positive on $\mathbb{R}_+^*$ and thus the optimal variance proxy is given by $\sigma^2_{\text{opt}}=\frac{2(p_2-p_1)}{\ln(p_2/p_1)}$.
+The case $p_1=p_2$ is covered by @thm-TheoSymmetric3mass, and the case $p_2<p_1$ follows by reflecting $Y$.
 :::
 
 ::: {.remark}
-Note that $\underset{\lambda\to +\infty}{\lim} F(\lambda)=-\infty$ and $F(\lambda)=\frac{1}{6}M_3[Y]\lambda^3+\frac{1}{4}\left(\frac{1}{3}M_4[Y]-\operatorname{Var}[Y]^2\right)\lambda^4+ O(\lambda^5)$, where $M_3[Y]:=\mathbb{E}[(Y-\mu)^3]$ and $M_4[Y]:=\mathbb{E}[(Y-\mu)^4]$. Thus, a sufficient condition for $F$ to admit a positive zero is that $M_3[Y]>0$ or $\left[M_3[Y]=0 \text{ and } \frac{1}{3}M_4[Y]\operatorname{Var}[Y]^2>0\right]$. In particular for $p_1=p_2=p$, we have $F(\lambda)=\frac{1}{6}p(1-6p)\lambda^4+O(\lambda^5)$ so that for $p>\frac{1}{6}$ (which is the equivalent condition to $p_3>4\sqrt{p_1p_2}$ in this case) $F$ always has a unique positive zero $\lambda_c$ and the corresponding variance $\sigma_c^2=\frac{1}{\lambda_c}\frac{u_1(\lambda_c)}{u_0(\lambda_c)}$ is always greater than $2p=\operatorname{Var}[Y]$ and hence the optimal variance proxy is always $\sigma_{\mathrm{opt}}^2=\sigma_c^2=\frac{1}{\lambda_c}\frac{u_1(\lambda_c)}{u_0(\lambda_c)}$ in the symmetric case $p_1=p_2=p$.
+As $\lambda\to+\infty$, $F(\lambda)\to-\infty$. Near zero,
+$$
+ F(\lambda)=\frac{M_3[Y]}6\lambda^3+
+ \left(\frac{M_4[Y]-3\operatorname{Var}[Y]^2}{12}
+       +\frac{\mu M_3[Y]}6\right)\lambda^4+O(\lambda^5),
+$$
+where $M_j[Y]=\mathbb E[(Y-\mu)^j]$. When $p_1=p_2=p$, this gives $F(\lambda)=p(1-6p)\lambda^4/6+O(\lambda^5)$, which is consistent with the non-strict regime $0<p<1/6$. For unequal outer masses, the third central moment $M_3[Y]=\mu(1-3(p_1+p_2)+2\mu^2)$ vanishes exactly at $\lambda_0=-\beta$ in this regime.
 :::
-
+Our results also relate to the work of @schlemm2016 on the Kearns--Saul inequality. For a sum of two independent Bernoulli variables with parameters $u,w\in(0,1)$, one has $p_1=(1-u)(1-w)$ and $p_2=uw$, and the coefficient in inequality (1.6) of @schlemm2016 is $\frac{2(p_2-p_1)}{\ln p_2-\ln p_1}$. Consequently, the condition sought in Problem 2 of that paper is exactly the logarithmic-mean regime described above and in @thm-regime1, including the diagonal case $p_1=p_2\ge1/6$ where this coefficient is understood as its limit $2p_1$. Finally, the degenerate cases are covered by @eq-KS after scaling: when an outer mass vanishes, a nonconstant law reduces to a Bernoulli law on two adjacent points, and when $p_3=0$ it reduces to a law on two points at distance two. A constant law has proxy zero.
 
 # Optimal variance proxy for the discrete uniform distribution {#sec-uniform}
 
 In this section, we briefly present the discrete, equally spaced uniform distribution, also known as the comb distribution, see @fig-distrib-plots(c). 
-Our main result establishes that this law is strictly sub-Gaussian, 
-with an optimal variance proxy that coincides with its variance.
+This law is strictly sub-Gaussian, with an optimal variance proxy that coincides with its variance. This fact can be deduced from the result of @bht2006 [Proposition 4.2 and Remark 4.3] on path graphs; we give here a direct proof for the coordinate variable.
 
 ::: {#thm-discrete-distribution}
 ## Optimal variance proxy for the uniform discrete distribution
 
-Let $X$ be uniformly distributed on $\{ka+b\,,\, k\in \{1,\ldots,N\}\}$ with $N>1$, 
+Let $X$ be uniformly distributed on $\{ka+b\,,\, k\in \{1,\ldots,N\}\}$ with integer $N>1$, 
 $a\in\mathbb{R}\setminus\{0\}$ and $b\in \mathbb{R}$. 
 Then $X$ is strictly sub-Gaussian, i.e. its optimal variance proxy equals its variance: 
 $$
@@ -552,11 +546,9 @@ The proof of @thm-discrete-distribution is postponed to appendix @sec-appendix-p
 # Applications to learning-theoretic guarantees {#sec-applications}
 
 This section illustrates how the optimal sub-Gaussian variance proxies characterized in the
-previous sections can be directly leveraged in learning-theoretic guarantees. We focus on
-concentration inequalities for empirical means and on regret bounds for stochastic multi-armed
-bandits, two canonical settings in learning theory where sub-Gaussian assumptions play a central role.
+previous sections can be directly leveraged in learning-theoretic guarantees. We consider concentration inequalities for empirical means, regret bounds for stochastic multi-armed bandits, and confidence intervals for the accuracy difference of two classifiers.
 
-## Sub-Gaussian concentration with optimal variance proxy {#subsec-concentration}
+## Sub-Gaussian concentration with optimal variance proxy {#sec-concentration}
 
 We begin by recalling a standard concentration inequality for empirical averages, emphasizing
 the role of the variance proxy. While the result itself is classical, its interest here lies in the
@@ -572,22 +564,18 @@ Then, for all $\delta \in (0,1)$,
 $$
 \Pr\!\left(
 \left| \frac{1}{n}\sum_{i=1}^n X_i - \mu \right|
-\geq \sqrt{\frac{2\sigma^2_{\mathrm{opt}}\log(2/\delta)}{n}}
+> \sqrt{\frac{2\sigma^2_{\mathrm{opt}}\log(2/\delta)}{n}}
 \right)
 \leq \delta .
 $$
 :::
 
-@thm-hoeffding-opt shows that any improvement in the sub-Gaussian variance proxy
-translates directly into tighter confidence intervals for empirical means. In particular, when
-$\sigma^2_{\mathrm{opt}}=\mathrm{Var}(X)$, the resulting bound is optimal up to universal constants.
+@thm-hoeffding-opt shows that any smaller admissible proxy yields a smaller radius in this quadratic bound. For instance, on $\{-1,0,1\}$ with $(p_1,p_2)=(0.01,0.5)$, the radius is $\sigma_{\rm opt}\approx0.521$ times the range-based Hoeffding radius. We note that if the whole centered law is known up to translation, one could instead compute exact quantiles by convolution. For a finite support with endpoint masses $q_-,q_+>0$, observing the full range would even identify the translation exactly, and the probability that at least one endpoint is still missing after $n$ i.i.d. observations is at most $(1-q_-)^n+(1-q_+)^n$.
 
-## UCB with optimized sub-Gaussian parameter {#subsec-ucb}
+## UCB with optimized sub-Gaussian parameter {#sec-ucb}
 
 We now turn to stochastic multi-armed bandits. Consider a $K$-armed bandit problem in which
-each arm $k$ yields i.i.d. rewards with mean $\mu_k$ and sub-Gaussian tails. Classical analyses
-of upper confidence bound (UCB) algorithms [@auer2002using; @garivier2011kl] assume a generic sub-Gaussian parameter, often derived from boundedness
-assumptions. The next result highlights that the regret bound depends explicitly on the variance
+each arm $k$ yields i.i.d. rewards with mean $\mu_k$ and sub-Gaussian tails. A quadratic upper confidence bound (UCB) can use a range-based variance proxy [@auer2002using]. KL-UCB uses a divergence-based index for bounded rewards [@garivier2011kl]. The next result highlights that the regret bound depends explicitly on the variance
 proxy and therefore benefits from its optimal calibration.
 
 ::: {#thm-ucb-opt}
@@ -595,8 +583,7 @@ proxy and therefore benefits from its optimal calibration.
 
 Consider a stochastic $K$-armed bandit problem in which rewards from arm $k$ are i.i.d. with
 mean $\mu_k$ and are $\sigma_k^2$-sub-Gaussian, where $\sigma_k^2$ denotes the optimal variance
-proxy of the reward distribution.
-Then the regret $R_T$ of the UCB algorithm at horizon $T$ satisfies
+proxy of the reward distribution. Assume that the reward sequences of the arms are independent and that the policy knows $\sigma_k^2$ for every arm. For a known horizon $T\geq\max(K,2)$, consider the policy that pulls each arm once and then selects an arm maximizing $\bar X_{k,s}+\sqrt{4\sigma_k^2\log(T)/s}$, where $s$ is the current number of pulls of that arm. Then the expected pseudo-regret of this policy at horizon $T$ satisfies
 $$
 \mathbb{E}[R_T]
 \leq
@@ -607,49 +594,64 @@ $$
 where $\mu^\star=\max_k \mu_k$, $\Delta_k=\mu^\star-\mu_k$, and $C>0$ is a universal constant.
 :::
 
-@thm-ucb-opt follows from a standard analysis of UCB combined with
-@thm-hoeffding-opt. It shows that sharper sub-Gaussian variance proxies lead to
-improved constants in regret bounds, without any modification of the algorithm.
+To prove @thm-ucb-opt, we fix a suboptimal arm $k$ and an optimal arm $j$. For any deterministic sample size $s\le T$, the one-sided exponential bound shows that the probability that the sample mean of $k$ exceeds its mean, or that the sample mean of $j$ falls below its mean, by more than the corresponding index radius is at most $T^{-2}$ for each arm (such deviations are impossible when the proxy is zero). A union bound over the two arms and over $s\le T$ then bounds the probability of any such deviation by $2/T$. On the complementary event, arm $k$ can only be pulled again if $\Delta_k\le 2\sqrt{4\sigma_k^2\log(T)/s}$, so that, including the initialization, it is pulled at most $1+\lfloor16\sigma_k^2\log(T)/\Delta_k^2\rfloor$ times, while the exceptional event contributes at most two further pulls in expectation. Multiplying by $\Delta_k$ and summing over $k$ gives $C=16$, together with an additive term of at most $3\sum_k\Delta_k$.
 
-## Instantiation: discrete three-point reward models {#subsec-3mass-bandit}
+## Instantiation: discrete three-point reward models {#sec-3mass-bandit}
 
 We now instantiate the previous result for discrete reward distributions with three support
 points, as studied in @sec-3-mass. This setting naturally arises in applications
-where rewards are discretized or take a small number of categorical values. Three-mass bandits can model for instance ternary feedback systems common in industry, such as accept/neutral/reject signals. Refined sub-Gaussian constants directly translate into safer and more efficient exploration.
+where rewards are discretized or take a small number of categorical values. Three-mass bandits can model for instance ternary feedback systems common in industry, such as accept/neutral/reject signals.
 
 ::: {#cor-3mass-ucb}
 ## UCB regret for three-point reward distributions
 
-Assume that rewards take values in $\{-a,0,a\}$ and follow a three-point distribution with
-probability masses $(p_{k,1},p_{k,2},p_{k,3})$ for arm $k$.
-Then the regret bound of @thm-ucb-opt holds with
+Assume that the rewards of arm $k$ are distributed as $b_k+aY_k$, where $a>0$, $b_k$ is unknown, and $Y_k$ takes the values $-1,0,1$ with respective masses $(p_{k,1},p_{k,3},p_{k,2})$. If the policy is given the resulting variance proxies and the horizon, but neither the locations nor the masses, then the regret bound of @thm-ucb-opt holds with
 $$
-\sigma_k^2 = \sigma^2_{\mathrm{opt}}(p_{k,1},p_{k,2},p_{k,3}),
+\sigma_k^2 = a^2\sigma^2_{\mathrm{opt}}(p_{k,1},p_{k,2},p_{k,3}),
 $$
-where $\sigma^2_{\mathrm{opt}}$ is given explicitly by
-@thm-TheoSymmetric3mass and @thm-regime1.
+where $\sigma^2_{\mathrm{opt}}$ is given by
+@thm-TheoSymmetric3mass, @thm-regime1, and @thm-TheoRegime2.
 In particular, in the strictly sub-Gaussian regime identified in
-@thm-TheoSymmetric3mass, one has $\sigma_k^2=\mathrm{Var}(X_k)$.
+@thm-TheoSymmetric3mass, one has $\sigma_k^2=\mathrm{Var}(b_k+aY_k)$.
 :::
 
-This corollary highlights that, for discrete reward models, the exploration bonus used by UCB
-can be calibrated exactly from the underlying distribution, leading to tighter regret guarantees
-than those obtained from generic boundedness arguments.
+We stress that only the proxies are given to the policy. If the absolute support and all masses were known, the means would already be determined. If the full centered laws were known up to translation, sampling an arm until both endpoints appear would identify its mean: for a nonconstant arm, the expected number of observations needed is at most $1/q_-+1/q_+$, the sum of the mean first hitting times of its two endpoints, and a constant arm requires a single observation. Identifying all arms and then exploiting would then give an expected pseudo-regret bounded uniformly in $T$. Finally, for unknown finitely supported laws on $[0,1]$ with positive means and best mean less than one, @cappe2013 [Section 5, Theorem 2] establish an asymptotically optimal logarithmic guarantee for empirical KL-UCB.
+
+## Comparing two classifiers with paired observations {#sec-paired-classifiers}
+
+Fix two binary classifiers before drawing an i.i.d. test sample from the population. For each test point, let $D$ denote the indicator that the first classifier is correct minus the indicator that the second is correct. Then $D$ is a three-mass random variable supported on $\{-1,0,1\}$ with masses $p_1=\mathbb P(D=-1)$, $p_2=\mathbb P(D=1)$, and $p_3=\mathbb P(D=0)=1-p_1-p_2$. The unknown mean $m=\mathbb E D = p_2-p_1$ is the accuracy difference between the two classifiers, while $s=\mathbb P(D\ne0)=p_1+p_2$ is their disagreement probability. Equivalently, the law of $D$ is parameterized by $(s,m)$ through $p_1=(s-m)/2$, $p_2=(s+m)/2$, and $p_3=1-s$, with $|m|\le s$.
+
+For binary labels, the event $D\ne0$ occurs if and only if the two classifiers output different predictions. Unlabeled inputs therefore provide information about the disagreement probability $s$, whereas labels are required to determine which classifier is correct and hence to estimate the unknown accuracy difference $m$ [@dietterich1998]. This yields a natural setting in which the total outer mass $s=p_1+p_2$ can be bounded even though the mean $m=p_2-p_1$ remains unknown.
+
+Suppose first that a deterministic upper bound $s\le q$ is available. The centered log-MGF of $D$ is
+$$
+ M_{s,m}(\lambda)=\log\{1+s(\cosh\lambda-1)+m\sinh\lambda\}-m\lambda.
+$$
+For each feasible $m$, this function is nondecreasing in $s$. The smallest variance proxy valid simultaneously for all laws satisfying $s\le q$ is therefore
+$$
+ V(q)=\sup_{|m|\le q}\sigma_{\rm opt}^2\!\left(p_1=(q-m)/2,\ p_2=(q+m)/2\right),
+$$
+where the pointwise proxy $\sigma_{\rm opt}^2$ is given in @sec-3-mass. At $q=0.2$, numerical evaluation yields $V(0.2)\approx 0.234$.
+
+For $n$ labeled examples, let $L=\log(2/\delta)$. The table below compares two-sided confidence radii for the unknown accuracy difference $m$ at $\delta=0.05$ and $q=0.2$. The range-only Hoeffding bound ignores $q$ and uses variance proxy $1$. Bernstein's inequality uses the same disagreement bound via $\operatorname{Var}(D)\le q$ and $|D-m|\le1+q$, giving radius $c_n+\sqrt{2qL/n+c_n^2}$ with $c_n=(1+q)L/(3n)$. The three-point bound uses the proxy $0.234$, giving radius $\sqrt{2(0.234)L/n}$.
+
+{{< include supplement/paired-radii.md >}}
+
+Incorporating the disagreement bound cuts the Hoeffding radius by more than half. Compared with Bernstein's inequality, the three-point proxy yields a tighter interval at $n=100$, whereas Bernstein is slightly tighter at $n=1{,}000$. This crossover reflects the structure of the two bounds: Bernstein incurs an additional $O(1/n)$ range penalty $c_n$ that matters at moderate sample sizes, while its leading $O(1/\sqrt{n})$ constant uses $\operatorname{Var}(D)\le 0.2 < V(0.2)\approx 0.234$, which dominates at large $n$. Finally, if $q$ is instead obtained from an independent unlabeled sample as a one-sided binomial upper limit with error probability $\eta$, combining it with the labeled-sample bound at level $\delta$ gives a total error probability of at most $\eta+\delta$.
 
 # Software implementation {#sec-software}
 
-To support reproducibility and facilitate the use of both state-of-the-art and our theoretical results, we developed a Python package^[The package is available at <https://github.com/jarbel/sub-Gaussian-implementation> with comprehensive documentation, installation instructions, and usage examples.] 
-to compute the optimal sub-Gaussian variance proxy for a wide range of probability distributions. The package handles both discrete and continuous distributions, including truncated Gaussian and Exponential laws.
+To support reproducibility and facilitate the use of both existing and new theoretical results, we provide the Python implementation and tests with the article. The package handles discrete and continuous distributions, including truncated Gaussian and exponential laws.
 
-The implementation follows a unified principle. Whenever a closed-form expression is available, it is returned directly; this is the case for Bernoulli and Binomial distributions, uniform and discrete uniform distributions (see @thm-discrete-distribution), as well as certain symmetric families such as Beta, Kumaraswamy, Triangular [@arbel2020strict], or 3-mass distributions (see @thm-TheoSymmetric3mass). When no closed-form can be derived, the computation relies on the general characterizations of the optimal variance proxy given in @sec-charac (see also @arbel2020strict), and proceeds via numerical methods. In particular, an adaptive grid search is combined with robust root-finding algorithms such as Brent's method. This hybrid methodology ensures that both analytically tractable and intractable cases are encompassed within a single coherent framework.
+The implementation follows a unified principle. Whenever a closed-form expression is available, it is returned directly, as for the Bernoulli and binomial distributions, the continuous and discrete uniform distributions (see @thm-discrete-distribution), and the strictly sub-Gaussian symmetric three-mass regime. Otherwise, the three-mass solver relies on the intervals given in @thm-TheoSymmetric3mass and @thm-TheoRegime2. When the root is positive, the upper end of the bracket is enlarged until the stationarity function changes sign, whereas for a negative root the bracket is already finite. The maximizing tilt and the proxy are then obtained by bisection, with increased numerical precision near cancellations.
 
-The package primarily implements the characterization of the optimal variance proxy based on function $g_Y$ defined in @eq-g_Y and based on the cumulant-generating function of $Y-\mu$. Computing $\sigma^2_{\mathrm{opt}}$ then reduces to solving the coupled system  
+The package primarily implements the characterization of the optimal variance proxy based on function $g_Y$ defined in @eq-g_Y and based on the cumulant-generating function of $Y-\mu$. For a nonzero maximizing tilt, the candidate proxy is obtained by solving  
 $$
 g_Y(\lambda;\sigma^2)=0, \qquad g'_Y(\lambda;\sigma^2)=0,
 $$
-as stated in @thm-GeneralCharac. This characterization is particularly effective for discrete distributions with few support points, such as the 3-mass distribution, where it provides a tractable criterion for identifying candidate values of the variance proxy.
+and comparing the retained candidate values with $\operatorname{Var}[Y]$, as in @thm-GeneralCharac. This characterization is particularly effective for discrete distributions with few support points, such as the 3-mass distribution, where it provides a tractable criterion for identifying candidate values of the variance proxy.
 
-We also used this implementation to validate our theoretical results: the specialized method for the symmetric 3-mass case (see @thm-TheoSymmetric3mass) was checked against the asymmetric 3-mass case (see @thm-TheoRegime2) for the special scenario where $p_1 = p_2$, and both approaches produced identical results. This provides an additional consistency check between the theoretical framework and the numerical implementation.
+We also checked the three-mass implementation independently, by evaluating the centered MGF directly and maximizing $2M_Y(\lambda)/\lambda^2$ on both half-lines. Over 236 laws, taken from a grid of the simplex and from a random sample with a fixed seed, the largest absolute discrepancy was $5.24\times10^{-14}$. The accompanying tests also cover scaling, reflection, vanishing masses and the transitions between regimes.
 
 # Discussion
 
@@ -661,8 +663,8 @@ uniform discrete distribution on $\{1,\ldots,N\}$ with equally spaced
 support.
 
 Generalizing beyond these settings to distributions with non-equidistant
-support or with more than 3 mass points, appears essentially intractable
-in full generality for $N$-mass categorical laws. Nonetheless, other
+support or with more than three mass points presents further difficulties.
+Nonetheless, other
 discrete families remain of substantial interest. In Bayesian
 nonparametrics, for instance, one often encounters discrete
 distributions, e.g. those arising from the Dirichlet process
@@ -677,8 +679,7 @@ research.
 # Acknowledgments {.unnumbered}
 
 Olivier Marchal used part of his IUF junior grant G752IUFMAR for this
-research, and Julyan Arbel was partially supported by ANR-21-JSTM-0001
-grant.
+research, and Julyan Arbel was partially supported by grant ANR-21-JSTM-0001.
 
 # Appendix {#sec-appendix} 
 
@@ -688,80 +689,68 @@ In this appendix, we prove @prp-AsymptInf, @thm-GeneralCharac, and @prp-g2zeros.
 
 
 
-**Proof of @prp-AsymptInf.** It is obvious from the definition of $g_Y(\lambda;\sigma^2)=\frac{1}{2}\lambda^2\sigma^2-M_Y(\lambda)$. The sufficient condition is also immediate since if $M$ is a bound for $Y$ then $|M_Y(\lambda)|\leq \lambda|M+\mu|=o(\lambda^2)$. The fact that $Y$ is sub-Gaussian follows from that there exists $C>0$ such that $|M_Y(\lambda)|\leq C\lambda^2$ for all $\lambda\in \mathbb{R}$. Thus, taking $\frac{C}{2}$ immediately gives that $\sigma^2$ is a variance proxy so that $Y$ is sub-Gaussian.
-:::
+**Proof of @prp-AsymptInf.** The function $h(\lambda)=2M_Y(\lambda)/\lambda^2$ extends continuously at zero with $h(0)=\operatorname{Var}[Y]$ and tends to zero at both infinities. It is therefore bounded, and any upper bound for $h$ is a variance proxy, so that $Y$ is sub-Gaussian. The limit of $g_Y$ follows directly from its definition. For $\lambda>0$, the convexity of $M_Y$ gives $0\le M_Y'(\lambda)\le[M_Y(2\lambda)-M_Y(\lambda)]/\lambda=o(\lambda)$ at infinity, and the same argument applied after reflection gives the estimate on the negative half-line. Thus $g_Y'(\lambda;\sigma^2)=\sigma^2\lambda+o(|\lambda|)$. Now assume that $Y$ is bounded. Then $M_Y''(\lambda)$ is the variance of $Y$ under the exponentially tilted law. If $B$ denotes the essential supremum of $Y$, the tilted probability of the event $\{Y\le B-\epsilon\}$ is at most $e^{-\lambda\epsilon/2}/\mathbb P(Y>B-\epsilon/2)$. Since $Y$ is bounded, the tilted laws thus converge in mean square to $B$ as $\lambda\to+\infty$, hence $M_Y''(\lambda)\to0$. The case $\lambda\to-\infty$ follows by reflection.
 
 
 **Proof of @thm-GeneralCharac.**
-Let us first mention that @prp-AsymptInf implies that the optimal variance proxy is well-defined. Then let us consider $\sigma^2>\max\{ \operatorname{Var}[Y],\; \sup\mathcal{S}_c^* \}$. Since $\sigma^2>\operatorname{Var}[Y]$, we get that $g_Y(.;\sigma^2)$ is locally convex and non-negative around $\lambda=0$. Let us consider $\lambda_m(\sigma)\neq 0$ a local minimum of $g_Y(.,\sigma^2)$. For simplicity we shall assume that $\lambda_m(\sigma)>0$ but a similar argument is valid if $\lambda_m(\sigma)<0$. Then we have $\partial_{\sigma}[g_Y(\lambda_m(\sigma);\sigma^2)]= g_Y'(\lambda_m(\sigma);\sigma^2) \partial_\sigma \lambda_m(\sigma) + \lambda_m(\sigma)^2\sigma= \lambda_m(\sigma)^2\sigma>0$. Assume by contradiction that $g_Y(\lambda_m(\sigma);\sigma^2)<0$ then increasing $\sigma$ would increase the value of $g_Y(\lambda_m(\sigma);\sigma^2)$. Since $\partial_{\sigma}[g_Y(\lambda_m(\sigma);\sigma^2)]=\lambda_m(\sigma)^2\sigma>0$ there are only two cases:
-
-**First**, $\lambda_m(\sigma)$ remains outside a positive neighborhood of $0$ denoted $(0,\epsilon)$ when we increase $\sigma$ and thus since $\partial_{\sigma}[g_Y(\lambda_m(\sigma);\sigma^2)]>\epsilon^2 \sigma$ and by assumption $g_Y(\lambda_m(\sigma);\sigma^2)<0$, there exists a value $\sigma_1>\sigma$ for which $g_Y(\lambda_m(\sigma_1);\sigma_1^2)=0$ which is a contradiction because $\sigma_1^2\in \mathcal{S}_c^*$ so that we should have $\sigma\geq \sigma_1$.
-
-**Second**, $\lambda_m(\sigma)\to 0_+$ when we increase $\sigma$. In this case this is a contradiction because $g_Y(.,\sigma^2)$ is locally positive and convex in a positive neighborhood of $0$. Indeed, $g_Y(.,\sigma^2)$ must reach a positive local maximum on $(0,\lambda_m(\sigma))$ that we denote $\lambda_{\text{max}}(\sigma)$. By Rolle's theorem on $(0,\lambda_{\text{max}}(\sigma))$ and $(\lambda_{\text{max}}(\sigma),\lambda_m(\sigma))$, there exist at least two distinct values $(\lambda_1(\sigma),\lambda_2(\sigma))$ with $0<\lambda_1(\sigma)<\lambda_{\text{max}}(\sigma)<\lambda_2(\sigma)<\lambda_m(\sigma)$ such that $g_Y^{(2)}(\lambda_1(\sigma);\sigma^2)=g_Y^{(2)}(\lambda_2(\sigma);\sigma^2)=0$. Since $\lambda_m(\sigma)\to 0_+$, we must also have $\lambda_1(\sigma),\lambda_2(\sigma)\to 0_+$ and hence by continuity $g_Y^{(2)}(0,\sigma^2)\to 0$. But this is impossible since $g_Y^{(2)}(0;\sigma^2)=(\sigma^2-\operatorname{Var}[Y])>0$ is a positive, increasing function of $\sigma$.
-
-Thus we conclude that for any $\sigma^2>\max\{\operatorname{Var}[Y],\sup\mathcal{S}_c^*\}$, all local minima of $g_Y(.;\sigma^2)$ are non-negative so that since $\underset{\lambda\to \pm \infty}{\lim} g_Y(\lambda;\sigma^2)=+\infty$, $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}$. Hence $\sigma^2$ is a variance proxy and thus $\sigma_{\mathrm{opt}}^2\leq \max\{\operatorname{Var}[Y],\sup\mathcal{S}_c^*\}$.
-
-Let us prove the converse inequality and assume that $\sigma_{\mathrm{opt}}^2< \max\{\operatorname{Var}[Y],\sup\mathcal{S}_c^*\}$. It is well-known that $\operatorname{Var}[Y]$ is always a lower bound for the optimal variance proxy, thus the last inequality is only possible if $\operatorname{Var}[Y]<\sigma_{\mathrm{opt}}^2< \sup\mathcal{S}_c^*$. Thus, there exists $s_c\in \mathcal{S}_c^*$ such that $\sigma_{\mathrm{opt}}^2<s_c$, i.e. there exists $\lambda_c\in \mathbb{R}^*$ such that $g_Y(\lambda_c;s_c)=g_Y'(\lambda_c;s_c)=0$ and $\lambda_c$ is a local minimum of $g_Y(.;s_c)$. We have from the fact that the dependence of $g_Y$ relatively to $\sigma$ is quadratic that:
-$$g_Y(\lambda_c,\sigma^2)=g_Y(\lambda_c,s_c) +\frac{1}{2}\lambda_c^2 (\sigma^2-s_c)=\frac{1}{2}\lambda_c^2 (\sigma^2-s_c).$$
-so that $g_Y(\lambda_c,\sigma^2)<0$ when $\sigma^2<s_c$. This implies that $g_Y(.;\sigma^2)$ is no longer non-negative when $\sigma^2<s_c$ so that $\sigma^2$ is not a variance proxy. This contradicts the fact that $\sigma_{\mathrm{opt}}^2<s_c$ is an optimal variance proxy.
+By definition, $g_Y(\lambda;\sigma^2)\ge0$ for every $\lambda$ if and only if $\sigma^2\ge\sup h$, where $h$ is the function defined above. Since $h$ is continuous, nonnegative by Jensen's inequality, and tends to zero at both ends, its supremum is attained (this remains true when $h\equiv0$). Its value at zero is $\operatorname{Var}[Y]$, and at any other maximizer we have
+$$
+ h'(\lambda)=\frac{2}{\lambda^3}\{\lambda M'_Y(\lambda)-2M_Y(\lambda)\}=0,
+ \qquad h(\lambda)=M'_Y(\lambda)/\lambda .
+$$
+Now let $\lambda_c$ be a nonzero stationary point of $h$ and put $s_c=h(\lambda_c)=M_Y'(\lambda_c)/\lambda_c$. For $\lambda\ne0$ we have
+$$
+ g_Y(\lambda;s_c)=\frac{\lambda^2}{2}\bigl(h(\lambda_c)-h(\lambda)\bigr).
+$$
+Thus $\lambda_c$ is a local minimum of $g_Y(\cdot;s_c)$ exactly when it is a local maximum of $h$. In particular, every nonzero global maximizer of $h$, even a degenerate one, belongs to $\mathcal L_c^*$. Moreover, every stationary value, whether retained or discarded, equals $h(\lambda_c)\le\max h$. Together with $h(0)=\operatorname{Var}[Y]$, this proves the formula.
 
 
 
 **Proof of @prp-g2zeros.**
-If $g_Y^{(2)}(.;\sigma^2)$ has no zero on $\mathbb{R}_+^*$, then it is strictly convex on $\mathbb{R}_+^*$ and since $g_Y(0;\sigma^2)=g_Y'(0;\sigma^2)=0$, $g_Y(.;\sigma^2)$ is positive on $\mathbb{R}_+^*$. Similarly, if $g_Y^{(2)}(.;\sigma^2)$ has a unique zero on $\mathbb{R}_+^*$, then it cannot change sign at this zero, because $g_Y^{(2)}(0;\sigma^2)=\sigma^2-\operatorname{Var}[Y]\geq 0$ and $\underset{\lambda\to +\infty}{\lim}g_Y^{(2)}(\lambda;\sigma^2)=\sigma^2>0$. Hence, we conclude similarly that $g_Y(.;\sigma^2)$ is positive on $\mathbb{R}_+^*$.
-:::
+At the origin $g_Y^{(2)}(0;\sigma^2)=\sigma^2-\operatorname{Var}[Y]>0$. If the curvature became negative after its only positive zero, $g_Y'$ would be decreasing from that point on, which contradicts $g_Y'(\lambda;\sigma^2)\to+\infty$. Hence $g_Y^{(2)}$ is nonnegative and strictly positive near zero, and since $g_Y(0;\sigma^2)=g'_Y(0;\sigma^2)=0$, we conclude that $g_Y$ is strictly positive on the open half-line.
 
 ::: {#lem-numberA1}
-## Local minimum when $g_Y^{(2)}(.;\sigma^2)$ has two positive zeros and $\sigma^2>\operatorname{Var}(Y)$
+## Local minimum when $g_Y^{(2)}(\cdot;\sigma^2)$ has two positive zeros and $\sigma^2>\operatorname{Var}(Y)$
 
-Assume that $M_Y$ is a smooth function and that $M_Y(\lambda)\overset{\lambda\to \pm\infty}{=}o(\lambda^2)$. Moreover, assume that for any $\sigma^2\in \left(\operatorname{Var}[Y],+\infty\right)$, $g_Y^{(2)}(.;\sigma^2)$ has exactly two positive zeros $(\lambda_1(\sigma),\lambda_2(\sigma))$ such that $0<\lambda_1(\sigma)<\lambda_2(\sigma)$. Then, $g_Y(.;\sigma^2)$ has at most one local minimum $\lambda_m(\sigma)$ on $\mathbb{R}_+^*$ and it is necessarily located in $\lambda_m(\sigma)\in\left(\lambda_1(\sigma),\lambda_2(\sigma)\right)$.
-Consequently, the equations $g_Y(\lambda,\sigma^2)=0=g_Y'(\lambda,\sigma^2)$ have at most one solution on $\mathbb{R}_+^*\times \left(\operatorname{Var}[Y],+\infty\right)$ and we have that:
+Assume that $M_Y$ is smooth and $M_Y(\lambda)=o(\lambda^2)$ at both infinities. Fix $\sigma>0$ with $\sigma^2>\operatorname{Var}[Y]$ and assume that $g_Y^{(2)}(\cdot;\sigma^2)$ has exactly two positive zeros $\lambda_1<\lambda_2$. Then $g_Y(\cdot;\sigma^2)$ has at most one local minimum on $\mathbb R_+^*$. If present, it occurs at $\lambda_m(\sigma)>\lambda_2$, is nondegenerate, and the value there increases with $\sigma$ while its location decreases locally.
 
-- if they have no solution, then $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}_+$ for any $\sigma^2>\operatorname{Var}[Y]$.
-- if they have one solution $(\lambda_c,\sigma_c^2)$, then $\lambda_c>0$ is necessarily a local minimum and $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}_+$ if and only if $\sigma^2\geq \sigma_c^2$.
-
-A similar result is valid on $\mathbb{R}_-^*$.
+A similar result holds on $\mathbb{R}_-^*$ by reflection, where it is now the absolute value of the minimizing tilt that decreases locally with $\sigma$.
 :::
 
 
-**Proof of @lem-numberA1.** The proof follows from a precise study of variations. Indeed, let us first notice that for any $\sigma^2>\operatorname{Var}[Y]$, we have that $g_Y(.;\sigma^2)$ is locally convex and positive around $\lambda=0$ since $g_Y^{(2)}(0;\sigma^2)=\sigma^2-\operatorname{Var}[Y]>0$. We also remind that $\underset{\lambda\to \pm \infty}{\lim} g_Y^{(2)}(\lambda;\sigma^2)=\sigma^2>0$ so that $g_Y(.;\sigma^2)$ is also convex at infinity. Thus, from the assumption that $g_Y^{(2)}(.;\sigma^2)$ has exactly two zeros $(\lambda_1(\sigma),\lambda_2(\sigma))$ on $\mathbb{R}_+^*$, we conclude that either $g_Y^{(2)}(.;\sigma^2)$ does not change sign at its zeros and in this case, $g_Y(.;\sigma^2)$ is strictly convex on $\mathbb{R}_+^*$ with $g_Y(0;\sigma^2)=0$ so that it is positive and increasing on $\mathbb{R}_+$, thus there is no solution of $g_Y'(.;\sigma^2)=0$ on $\mathbb{R}_+^*$. Or that $g_Y^{(2)}(.;\sigma^2)$ is necessarily positive on $(0,\lambda_1(\sigma))$, negative on $(\lambda_1(\sigma),\lambda_2(\sigma))$ and positive on $(\lambda_2(\sigma),+\infty)$. Thus, $g_Y'(.;\sigma^2)$ is increasing on $(0,\lambda_1(\sigma))$ and since $g_Y'(0;\sigma^2)=0$ it is positive on $(0,\lambda_1(\sigma))$. Then, $g_Y'(.;\sigma^2)$ is decreasing on $(\lambda_1(\sigma),\lambda_2(\sigma))$ and then increasing on $(\lambda_2(\sigma),+\infty)$. In particular, $g_Y'(.;\sigma^2)$ admits a unique local minimum at $\lambda=\lambda_2(\sigma)$ on $\mathbb{R}_+^*$. Consequently, if $g_Y'(\lambda_2(\sigma);\sigma^2)\geq 0$, then $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}_+$ and thus since $g_Y(0;\sigma^2)=0$, we get that $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}_+$. Alternatively, if $g_Y'(\lambda_2(\sigma);\sigma^2)<0$, then $g_Y'(.;\sigma^2)$ has exactly two zeros $\lambda_1(\sigma)<\lambda_l(\sigma)<\lambda_r(\sigma)<\lambda_2(\sigma)$ and it is negative on $(\lambda_l(\sigma),\lambda_r(\sigma))$ and positive on $(0,\lambda_l(\sigma))\cup(\lambda_r(\sigma),+\infty)$. Consequently, $g_Y(.;\sigma^2)$ has exactly one local minimum on $\mathbb{R}_+^*$ denoted $\lambda_m(\sigma)$ which is necessarily located in $(\lambda_1(\sigma),\lambda_2(\sigma))$.
-Next, let us observe that:
-$$\partial_\sigma[g_Y'(\lambda_2(\sigma);\sigma^2)]=g_Y^{(2)}(\lambda_2(\sigma);\sigma^2) \partial_\sigma[\lambda_2(\sigma)]+ 2\sigma\lambda_2(\sigma)=2\sigma\lambda_2(\sigma)>0.$$
-Thus, the local minimum of $g_Y'(.;\sigma^2)$ is an increasing function of $\sigma$, so that if it is null for a value $\sigma_1$, then it is positive for $\sigma>\sigma_1$ and negative for $\sigma<\sigma_1$.
-Finally, let us observe that
-$$\partial_\sigma[g_Y(\lambda_m(\sigma);\sigma^2)]=g_Y'(\lambda_m(\sigma);\sigma^2) \partial_\sigma[\lambda_m(\sigma)]+ \sigma\lambda_m(\sigma)^2=\sigma\lambda_m(\sigma)^2>0.$$
-so that $\lambda_m(\sigma)$ is an increasing function of $\sigma$. Let us denote $(\lambda_c,\sigma_c^2)\in \mathbb{R}_+^*\times \left(\operatorname{Var}[Y],+\infty\right)$ a solution of $g_Y(\lambda,\sigma^2)=0=g_Y'(\lambda,\sigma^2)$, then for $\sigma<\sigma_c$, we have $g_Y(\lambda_m(\sigma);\sigma^2)<0$ while for $\sigma>\sigma_c$, we have $g_Y(\lambda_m(\sigma);\sigma^2)>0$. Since $g_Y(.;\sigma^2)$ has only a unique local minimum $\lambda_m(\sigma)$ and a local maximum on $\mathbb{R}_+^*$ which is always strictly positive, we conclude that we cannot have another solution of $g_Y(\lambda,\sigma^2)=0=g_Y'(\lambda,\sigma^2)$ with $\lambda\in \mathbb{R}_+^*$. When there is no solution, we have $g_Y(\lambda_m(\sigma);\sigma^2)>0$ so that $g_Y(.;\sigma^2)$ is non-negative on $\mathbb{R}_+^*$. When we have a unique solution $(\lambda_c,\sigma_c^2)$, then $g_Y(\lambda_m(\sigma);\sigma^2)>0$ for $\sigma>\sigma_c$, $g_Y(\lambda_m(\sigma_c);\sigma_c^2)=0$ and $g_Y(\lambda_m(\sigma);\sigma^2)<0$ for $\sigma<\sigma_c$ concluding the proof.
-:::
+**Proof of @lem-numberA1.** The curvature starts positive and cannot be eventually negative because $g_Y'\to+\infty$. If there is no sign change then $g_Y'>0$ on $\mathbb R_+^*$. Otherwise, $g_Y''$ is successively positive, negative and positive, so that $g_Y'$ increases up to $\lambda_1$, decreases until $\lambda_2$, and then increases from its local minimum to $+\infty$. Since $g_Y'(0)=0$, it crosses from negative to positive only when $g_Y'(\lambda_2)<0$, at a unique $\lambda_m>\lambda_2$. The preceding local maximum of $g_Y$ is strictly positive. Implicit differentiation then gives
+$$
+ \frac{d\lambda_m}{d\sigma}=-\frac{2\sigma\lambda_m}{g_Y^{(2)}(\lambda_m;\sigma^2)}<0,
+ \qquad \frac{d}{d\sigma}g_Y(\lambda_m;\sigma^2)=\sigma\lambda_m^2>0 .
+$$
+Note that no continuation through a degenerate stationary point is needed.
 
-We complement @lem-numberA1 with another lemma regarding the situation when $\sigma<\operatorname{Var}[Y]$.
+We complement @lem-numberA1 with another lemma regarding the situation when $\sigma^2<\operatorname{Var}[Y]$.
 
 ::: {#lem-numberA2}
-## Local minimum when $g_Y^{(2)}(.;\sigma^2)$ has two positive zeros and $\sigma^2<\operatorname{Var}(Y)$
+## Local minimum when $g_Y^{(2)}(\cdot;\sigma^2)$ has at most two positive zeros and $\sigma^2<\operatorname{Var}(Y)$
 
-Assume that $M_Y$ is a smooth function and that $M_Y(\lambda)\overset{\lambda\to \pm\infty}{=}o(\lambda^2)$ and that for any $\sigma^2\in \left(0,\operatorname{Var}[Y]\right)$, $g_Y^{(2)}(.;\sigma^2)$ has exactly two zeros $(\lambda_1(\sigma),\lambda_2(\sigma))$ such that $0<\lambda_1(\sigma)<\lambda_2(\sigma)$. Then, there is no solution to the set of equations $g_Y(\lambda;\sigma^2)=0=g_Y'(\lambda;\sigma^2)$ with $\lambda>0$ and $\sigma^2\in \left(0,\operatorname{Var}[Y]\right)$.
+Assume that $M_Y$ is smooth and $M_Y(\lambda)=o(\lambda^2)$ at both infinities. Fix $0<\sigma^2<\operatorname{Var}[Y]$ for which $g_Y^{(2)}(\cdot;\sigma^2)$ has at most two positive zeros. Then there is no solution of $g_Y(\lambda;\sigma^2)=g_Y'(\lambda;\sigma^2)=0$ with $\lambda>0$.
 
 A similar result holds on $\mathbb{R}_-^*$.
 :::
 
 
-**Proof of @lem-numberA2.** For any $\sigma^2<\operatorname{Var}[Y]$, we have that $g_Y(\lambda\sigma^2)=(\sigma^2-\operatorname{Var}[Y])\lambda^2+o(\lambda^2)$ when $\lambda\to 0_+$. Thus, $g_Y(.;\sigma^2)$ is locally concave and negative around $\lambda=0_+$. Since $M_Y(\lambda)\overset{\lambda\to \pm\infty}{=}o(\lambda^2)$, we know that $g_Y(.;\sigma^2)$ is locally convex and positive when $\lambda\to +\infty$. Since $g_Y^{(2)}(.;\sigma^2)$ is assumed to have exactly two positive zeros $\lambda_1(\sigma)<\lambda_2(\sigma)$, we may only have the following cases:
+**Proof of @lem-numberA2.** Near zero, $g_Y(\lambda;\sigma^2)=(\sigma^2-\operatorname{Var}[Y])\lambda^2/2+O(\lambda^3)$ and $g_Y''<0$. Since $g_Y'\to+\infty$, the curvature must eventually be positive. As it has at most two zeros, it changes sign exactly once, from negative to positive, and a possible second zero can only be a point of tangency. Hence $g_Y'$ first decreases from zero and then increases to $+\infty$, so that its unique positive zero is a strict minimum of $g_Y$ with a negative value. This proves the lemma.
 
-- $g^{(2)}_Y(.;\sigma^2)$ is negative on $(0,\lambda_1(\sigma))$ and changes sign at $\lambda_1(\sigma)$. Thus, it is positive on $(\lambda_1(\sigma),\lambda_2(\sigma))$ and cannot change sign at $\lambda_2(\sigma)$ to remain positive at $+\infty$. Hence, $g^{(2)}_Y(.;\sigma^2)$ is positive on $(\lambda_1(\sigma),\lambda_2(\sigma))\cup (\lambda_2(\sigma),+\infty)$. Consequently, $g'_Y(.;\sigma^2)$ is decreasing on $(0,\lambda_1(\sigma))$ and increasing on $(\lambda_1(\sigma),+\infty)$. Since $g'_Y(0;\sigma^2)$, we have $g'_Y(\lambda_1(\sigma);\sigma^2)<0$ and since $g'_Y(+\infty;\sigma^2)=+\infty$, $g'_Y$ has only one zero $\lambda_0(\sigma)$ on $\mathbb{R}_+^*$ that satisfies $\lambda_0(\sigma)>\lambda_1(\sigma)$. Moreover, $g'_Y(.;\sigma^2)$ is negative on $(0,\lambda_0(\sigma))$ and positive on $(\lambda_0(\sigma),+\infty)$. Hence, $g_Y(.;\sigma^2)$ is decreasing on $(0,\lambda_0(\sigma))$ and increasing on $(\lambda_1(\sigma),+\infty)$. Since $g_Y(0;\sigma^2)=0$ and $g_Y(+\infty;\sigma^2)=+\infty$, $g_Y$ admits a unique zero $\lambda_*(\sigma)$ on $\mathbb{R}_+^*$ and we have $\lambda_*(\sigma)>\lambda_0(\sigma)$. Hence, there are no simultaneous solutions to $g_Y(\lambda;\sigma^2)=0=g_Y'(\lambda;\sigma^2)$ with $\lambda>0$.
-- $g^{(2)}_Y(.;\sigma^2)$ is negative on $(0,\lambda_1(\sigma))$ and does not change sign at $\lambda_1(\sigma)$ so it is negative on $(0,\lambda_2(\sigma))$. In order to be positive at $\lambda\to +\infty$, $g_Y^{(2)}(.;\sigma^2)$ must change sign at $\lambda=\lambda_2(\sigma)$. Thus, $g_Y'(.;\sigma^2)$ is decreasing on $(0,\lambda_2(\sigma))$ and increasing on $(\lambda_2(\sigma),+\infty)$. Since $g_Y'(0;\sigma^2)=0$ and $g_Y'(+\infty;\sigma^2)=+\infty$, $g_Y'(.;\sigma^2)$ admits a unique zero $\lambda_0(\sigma)$ on $\mathbb{R}_+^*$ and it satisfies $\lambda_0(\sigma)>\lambda_2(\sigma)$. Moreover, $g_Y'(.;\sigma^2)$ is negative on $(0,\lambda_0(\sigma))$ and positive on $(\lambda_0(\sigma),+\infty)$. Since $g_Y(0;\sigma^2)=0$ and $g_Y(+\infty;\sigma^2)=+\infty$, $g_Y(.,\sigma^2)$ is decreasing and negative on $(0,\lambda_0(\sigma))$ and increasing on $(\lambda_0(\sigma),+\infty)$. Hence, $g_Y(.;\sigma^2)$ admits a unique zero $\lambda_*(\sigma)$ on $\mathbb{R}_+^*$ and we have $\lambda_*(\sigma)>\lambda_0(\sigma)$. Hence, there are no simultaneous solutions to $g_Y(\lambda;\sigma^2)=0=g_Y'(\lambda;\sigma^2)$ with $\lambda>0$.
+**Proof of @prp-LemmaMerged.** Consider a simultaneous positive zero of $g_Y$ and $g'_Y$ for some $\sigma^2>\operatorname{Var}[Y]$. By @prp-g2zeros, $g_Y^{(2)}$ cannot have zero or one positive zero, so by assumption it has exactly two. The sign analysis in the proof of @lem-numberA1 then shows that the contact point must be the unique local minimum on the open half-line, since the preceding local maximum is positive. Consequently, $g_Y$ is nonnegative on the whole half-line and $\sigma^2=\max_{\lambda\ge0} h(\lambda)$, this maximum being attained at the unique positive contact point. Conversely, if this maximum is strictly above the variance, it is attained at a positive point, which provides a simultaneous zero. The statements about other values of $\sigma^2$ then follow from the identity $g_Y(\lambda;v)=\lambda^2(v-h(\lambda))/2$, valid for $\lambda\ne0$, and the last assertion is exactly @lem-numberA2.
 
 
 
 
 ## Proofs for @sec-3-mass {#sec-appendix-B}
-In this section we prove @thm-regime1 and @lem-lambda-ordering.
+In this section we prove @thm-regime1, @lem-lambda-ordering, and @thm-TheoRegime2.
 
 
 **Proof of @thm-regime1.**
 
-Let us first observe that $\left(2\lambda_0,\sigma_{\mathrm{opt}}^2\right)=\left(-\ln\frac{p_2}{p_1},\sigma_{\mathrm{opt}}^2\right)$ is a solution $(\lambda,\sigma^2)$ of the system of equations
-$$g_{\sigma,p_1,p_2}(\lambda)=0 \text{ and } g'_{\sigma,p_1,p_2}(\lambda) = 0.$$
-Moreover, the case $p_3\leq 4\sqrt{p_1p_2}$ is equivalent to the fact that $\Delta\leq 0$ or $\Delta>0$ with $P$ admitting two strictly negative roots (the sum of roots ($X_1,X_2)$ is $X_1+X_2 = \frac{p_3^2-8p_1p_2}{p_2p_3} < 0$ and the product of roots $X_1 X_2 = \frac{p_1}{p_2}>0$). Thus, the function $N_{p_1,p_2}$ is strictly positive on $\mathbb{R}$. Consequently, $g^{(3)}_{\sigma,p_1,p_2}$ and $u_1(\lambda)$ share the same sign and hence $g_{\sigma,p_1,p_2}^{(3)}$ is strictly negative on $(-\infty,\lambda_0)$ and strictly positive on $(\lambda_{0}, +\infty)$. Furthermore, since $\lim_{\lambda\to \pm \infty} g^{(2)}_{\sigma,p_1,p_2}(\lambda)=\sigma^2$, it follows that $\lambda_0$ is a global minimum of $g^{(2)}_{\sigma,p_1,p_2}$ with value $g^{(2)}_{\sigma,p_1,p_2}(\lambda_{0})=\sigma^2-\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$. If $\sigma^2\geq\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$, then $g^{(2)}_{\sigma,p_1,p_2}$ is non-negative on $\mathbb{R}$ and so $g'_{\sigma,p_1,p_2}$ is a strictly increasing function. Since $g'_{\sigma,p_1,p_2}(0)=0$, $g'_{\sigma,p_1,p_2}$ is negative on $\mathbb{R}_-$ and positive on $\mathbb{R}_+$ and finally $g_{\sigma,p_1,p_2}$ has a global minimum at $\lambda=0$ which is precisely null so it is positive and $\sigma^2$ is a variance proxy. This gives that $\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$ is an upper bound for the optimal variance proxy. 
-On the contrary, if $\sigma^2<\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}}$, then $g^{(2)}_{\sigma,p_1,p_2}$ has two distinct zeros $(\lambda_1(\sigma),\lambda_2(\sigma))$ such that $\lambda_1(\sigma)<\lambda_0<\lambda_2(\sigma)\leq 0$. Moreover, since $g_{\sigma,p_1,p_2}^{(2)}(.;\sigma^2)$ is positive on $\mathbb{R}_+^*$, we get that $g_{\sigma,p_1,p_2}(.;\sigma^2)$ is always positive on $\mathbb{R}_+^*$ for any $\sigma^2\in \left(\operatorname{Var}[Y],\frac{2\sqrt{p_1p_2}}{p_3+2\sqrt{p_1p_2}} \right)$. Since, we have observed that the equations $g_{\sigma,p_1,p_2}(\lambda,\sigma^2)=0=g_{\sigma,p_1,p_2}'(\lambda,\sigma^2)$ admits $\left(2\lambda_0,\frac{2(p_2-p_1)}{\ln(p_2/p_1)}\right)\in \mathbb{R}_-^*\times \left(\operatorname{Var}[Y],+\infty\right)$ as solution. Application of @prp-LemmaMerged on $\mathbb{R}_-^*$ implies that $g_{\sigma,p_1,p_2}(.;\sigma^2)$ is non-negative on $\mathbb{R}_-$ if and only if $\sigma^2\geq \frac{2(p_2-p_1)}{\ln(p_2/p_1)}$. Thus the optimal variance proxy in this case is $\sigma_{\mathrm{opt}}^2= \frac{2(p_2-p_1)}{\ln(p_2/p_1)}$. 
+Suppose that $p_2>p_1$, recall that $\lambda_0=-\tfrac12\ln(p_2/p_1)$, and fix $\sigma^2=2(p_2-p_1)/\ln(p_2/p_1)$, writing $g=g_{\sigma,p_1,p_2}$. A direct substitution gives $g(2\lambda_0)=g'(2\lambda_0)=0$. We also have $g'(0)=g(0)=0$ and $g'(\lambda_0)=\lambda_0\sigma^2+\mu=0$.
+When $p_3\le4\sqrt{p_1p_2}$, $N_{p_1,p_2}$ is nonnegative: its minimum at $\lambda_0$ is $(4\sqrt{p_1p_2}-p_3)(p_3+2\sqrt{p_1p_2})$. It is strictly positive off that point. Hence, by @eq-g3, $g''$ decreases up to $\lambda_0$ and increases afterwards, with limit $\sigma^2>0$ at both ends. Applying Rolle's theorem between the three zeros $2\lambda_0,\lambda_0,0$ of $g'$ yields the two zeros of the curvature, one in each of the two intervals. Therefore, the only minima of $g$ are $2\lambda_0$ and $0$, both with value zero, and $g''(0)>0$. This proves that $\sigma^2$ is a variance proxy, strictly larger than the variance. Since replacing $\sigma^2$ by any smaller value makes $g(2\lambda_0)$ negative, $\sigma_{\rm opt}^2=2(p_2-p_1)/\ln(p_2/p_1)$. The case $p_1=p_2$ follows from @thm-TheoSymmetric3mass.
 
 
 **Proof of @lem-lambda-ordering.**
@@ -770,30 +759,33 @@ Let us first observe that we have:
 $$
 \begin{aligned}
 \lambda_{\pm}
-&= \ln\left(\frac{p_3^2-8p_1p_2 \pm \sqrt{(p_3^2-4p_1p_2)(p_3^2-16p_1p_2)}}{2p_1p_2}\right).
+&= \ln\left(\frac{p_3^2-8p_1p_2 \pm \sqrt{(p_3^2-4p_1p_2)(p_3^2-16p_1p_2)}}{2p_2p_3}\right).
 \end{aligned}
 $$
 
-We shall denote for compactness $x := p_3^2>0$, $y := p_1p_2>0$ so that we have the condition $x>16y$. Since $\lambda_0<0$, we only need to prove that $\lambda_->0$. We will now prove that $\lambda_{-} > 0$ under the condition $x > 16y>0$. To establish this result, we proceed through a chain of equivalent inequalities, beginning with the definition of $\lambda_{-}$:
-$$
-\begin{aligned}
-\lambda_{-} > 0 
-&\iff \frac{x - 8y - \sqrt{(x-4y)(x-16y)}}{2y} > 1 \\
-&\iff x - 8y - \sqrt{(x-4y)(x-16y)} > 2y \\
-&\iff (x - 10y)^2 > (x-4y)(x-16y)
-\quad (\text{because } x > 16y \Rightarrow x-10y > 6y > 0) \\
-&\iff x^2 - 20xy + 100y^2 > x^2 - 20xy + 64y^2 \\
-&\iff 100y^2 > 64y^2 \\
-&\iff 36y^2 > 0 \quad (\text{always valid for } y \neq 0).
-\end{aligned}
-$$
+Equivalently, $u_0(\lambda)=2\sqrt{p_1p_2}\{\rho+\cosh(\lambda-\lambda_0)\}$, and substituting this expression into @eq-g3 shows that $N_{p_1,p_2}(\lambda)=0$ if and only if $\cosh(\lambda-\lambda_0)=\rho-2/\rho$. Since $\rho>2$, the solutions are exactly $\lambda_\pm=\lambda_0\pm \beta$, which proves the lemma.
 
-Thus we get $\lambda_0 < 0 < \lambda_- < \lambda_+$ under the condition $p_3^2>16p_1p_2$ ending the proof of the lemma.
+**Proof of @thm-TheoRegime2.** Throughout the proof we set $t=-\lambda_0=\tfrac12\ln(p_2/p_1)>0$, so that the three cases of the theorem read $0<t<d$ with $t\neq \beta$, $t=\beta$, and $t\ge d$. We have $M_Y(\lambda)=f(t+\lambda)-f(t)-\lambda f'(t)$ and $f'(t)=\mu$. The second and third derivatives of $f$ are
+$$
+ f''(x)=\frac{1+\rho\cosh x}{(\rho+\cosh x)^2},\qquad
+ f^{(3)}(x)=\frac{\sinh x\,(\rho^2-2-\rho\cosh x)}{(\rho+\cosh x)^3}.
+$$
+Hence $f''$ increases on $[0,\beta]$ and decreases on $[\beta,\infty)$. Let $B(x)=h(x-t)$, where $h(\lambda)=2M_Y(\lambda)/\lambda^2$ is extended by continuity at zero. By Taylor's formula with integral remainder, $B(x)=2\int_0^1(1-u)f''(t+u(x-t))\,du$, and since $f$ is even, we also have
+$$
+ (x+t)^2 B(-x)=(x-t)^2 B(x)+4xt\,B(-t),\qquad x\ge0 .
+$$
+where $B(-t)=f'(t)/t=2(p_2-p_1)/\ln(p_2/p_1)$. Since the coefficients on the right-hand side sum to $(x+t)^2$, it suffices to compare $B(-t)$ with the maximum of $B$ on $[0,\infty)$; note that values $0<x<t$ still correspond to negative tilts. A direct calculation gives $B(0)-B(-t)=D(t)/t^2$, and the proof of the symmetric case shows that $D(t)>0$ for $0<t<d$ and $D(t)<0$ for $t>d$.
+
+To study a move of length $r>0$ from $t$ in the direction $\epsilon=\pm1$, we write $J(r)=F(\epsilon r)/u_0(\epsilon r)$. Then $J(0)=J'(0)=0$, $J''(r)=\epsilon r f^{(3)}(t+\epsilon r)$, and $d h(\epsilon r)/dr=2J(r)/r^3$. If $J''$ is first positive and then negative, then $J'$ is positive up to the sign change of $J''$ and strictly decreasing afterwards. Consequently, $J$ is positive up to that point and can cross zero at most once beyond it.
+
+If $t<\beta$, the integral formula shows that $B$ is increasing on $[0,t]$. To the right of $t$, we take $\epsilon=1$: then $J''$ changes sign from positive to negative at $\beta-t$, and $J(r)=-(1-\mu)r+O(1)\to-\infty$. The unique root beyond $\beta-t$ therefore gives the maximum, whose value is strictly larger than $B(0)>B(-t)$, and the reflection identity rules out equality on the other side. If $t=\beta$, the integral formula immediately gives $h(\lambda)<f''(\beta)$ for every $\lambda\ne0$, because $f''$ attains its maximum only at $\pm \beta$.
+
+If $t>\beta$, then $B$ is decreasing on $[t,\infty)$. For $0\le x<t$, we take $\epsilon=-1$ and $r=t-x$. In this case $J''$ is first positive and then negative, with the sign change at $t-\beta$, and $J(t)=-D(t)$. For $\beta<t<d$, this endpoint value is negative, so that $J$ crosses zero exactly once in $(t-\beta,t)$; this gives the stated negative maximizing tilt, with a value strictly larger than $B(0)>B(-t)$. For $t\ge d$, we have $J(t)\ge0$, so that $J$ remains positive on $(0,t)$ and $B(0)$ is the unique maximum of $B$ on $x\ge0$. Since $B(0)\le B(-t)$, the reflection identity shows that the global maximum is $B(-t)$, attained at $\lambda=-2t$, with the additional contact point $\lambda=-t$ precisely when $D(t)=0$. There are no other maximizing tilts, since away from $x=0$ and $x=t$ the reflected value is a strict weighted average whenever $B(x)<B(-t)$. Finally, $f'(t)=p_2-p_1$ and $f(t)-f(0)=-\ln(p_3+2\sqrt{p_1p_2})$, so that $D(t)=t(p_2-p_1)+2\ln(p_3+2\sqrt{p_1p_2})$; since $D>0$ on $(0,d)$ and $D<0$ on $(d,\infty)$, the condition $t\ge d$ is equivalent to $D(t)\le0$, which is the stated inequality.
 
 
 
 ## Proofs for @sec-uniform {#sec-appendix-proof-uniform}
-By linearity of the log-MGF and the scaling property of variance proxies, it is convenient to normalize $X$. Define
+By translation invariance and the scaling property of variance proxies, it is convenient to normalize $X$. Define
 $$
 Y := \frac{X-b}{a}.
 $$
@@ -801,11 +793,11 @@ Then $Y$ is uniformly distributed on $\{1,\ldots,N\}$ and
 $$
 \sigma_{\mathrm{opt}}[X] = |a|\,\sigma_{\mathrm{opt}}[Y].
 $$
-Hence, without loss of generality, we assume $a=1$ and $b=0$. Under this assumption, the variable $Y$ uniformly distributed on the integer set $\{1, 2, \ldots, N\}$ with moments:
+Hence, without loss of generality, we assume $a=1$ and $b=0$. Under this assumption, the variable $Y$ is uniformly distributed on the integer set $\{1, 2, \ldots, N\}$ with moments:
 $$
-\mu:=\mathbb{E}[Y]=\frac{N+1}{2}, \quad \sigma^2:=\operatorname{Var}[Y]=\frac{N^2-1}{12}, \quad \kappa_{3}[Y] := \mathbb{E}[(Y-\mathbb{E}[Y])^3]=0.
+\mu:=\mathbb{E}[Y]=\frac{N+1}{2}, \quad \operatorname{Var}[Y]=\frac{N^2-1}{12}, \quad \kappa_{3}[Y] := \mathbb{E}[(Y-\mathbb{E}[Y])^3]=0.
 $$
-By definition, $\sigma>0$ is a variance proxy of $Y$ if and only if
+By definition, $\sigma^2>0$ is a variance proxy of $Y$ if and only if
 $$
 \mathbb{E}\left[e^{\lambda Y}\right]= \frac{1}{N}\sum_{k=1}^{N} e^{\lambda k} 
 \;\leq\; \exp\!\left(\tfrac{\lambda^2\sigma^2}{2}+\lambda \mu\right), \quad \forall\, \lambda\in \mathbb{R}.
@@ -828,12 +820,12 @@ g'_{\sigma,N}(\lambda) = \lambda \sigma^2 - u'(\lambda) + \mu \,,\,
 g^{(2)}_{\sigma,N}(\lambda) = \sigma^2 - u^{(2)}(\lambda)\,,\, 
 g^{(3)}_{\sigma,N}(\lambda) = - u^{(3)}(\lambda).
 $$
-To analyze the log-partition function $u$, and consequently those of $g_{\sigma, N}$ it is convenient to introduce an auxiliary family of probability distributions. For every real $\lambda$, define the probability distribution $P_\lambda$ on $\{1,\dots,N\}$ by
+To analyze the derivatives of $u$ and hence of $g_{\sigma,N}$, we introduce an auxiliary family of probability distributions. For every real $\lambda$, define the probability distribution $P_\lambda$ on $\{1,\dots,N\}$ by
 $$
 P_\lambda(k) = \frac{e^{\lambda k}}{\sum_{j=1}^{N} e^{\lambda j}}, \qquad \forall\, k\in \{1,\ldots,N\}.
 $$
 Let $Z_\lambda \sim P_\lambda$ denote the associated random variable.  
-Note that $Z_0=Y$ coincides with the uniform distribution. This family of probability distributions satisfies several fundamental identities, including symmetry properties and a moment derivative formula.
+Note that $Z_0$ has the same uniform distribution as $Y$. This family of probability distributions satisfies several fundamental identities, including symmetry properties and a moment derivative formula.
 
 **Symmetry identities.**
 For all $\lambda \in \mathbb{R}$:
@@ -851,7 +843,7 @@ $$
 ::: {#lem-log-partition-moments}
 ## Derivatives of log-partition function as moments
 
-The derivatives of $\lambda\mapsto u(\lambda)$ give the moments of the associated random variables:
+The first three derivatives of $u$ are the first three cumulants of $Z_\lambda$:
 $$
 u'(\lambda) = \mathbb{E}[Z_{\lambda}], \quad u^{(2)}(\lambda) = \operatorname{Var}[Z_{\lambda}], \quad u^{(3)}(\lambda) = \mathbb{E}[(Z_{\lambda} - \mathbb{E}[Z_{\lambda}])^3] = \kappa_{3}[Z_\lambda].
 $$
@@ -862,8 +854,8 @@ These identities follow directly from the moment derivative formula combined wit
 :::
 
 From the symmetry identities, we know that $\operatorname{Var}[Z_{\lambda}]$ is an even function of $\lambda$. This symmetry allows us to restrict our analysis to $\mathbb{R}_+$. Moreover, given the derivative relation
-$\operatorname{\kappa}_{3}[Z_\lambda] = \frac{d}{d\lambda}\operatorname{Var}[Z_{\lambda}]$ 
-along with the evenness of the variance, it follows that the third central moment is an odd function of $\lambda$. The main technical task is then to prove that the third derivative $\lambda \mapsto u^{(3)}(\lambda)$ is negative on $\mathbb{R}_+$.
+$\kappa_{3}[Z_\lambda] = \frac{d}{d\lambda}\operatorname{Var}[Z_{\lambda}]$ 
+along with the evenness of the variance, it follows that the third central moment is an odd function of $\lambda$. The main technical task is then to prove that $u^{(3)}(\lambda)<0$ for $\lambda>0$.
 
 
 ::: {#lem-neg-third-deriv}
@@ -877,37 +869,16 @@ Consequently,
 $$
 \kappa_{3}[Z_\lambda] < 0 \text{ for all } \lambda \in \mathbb{R}_+^*.
 $$
-
+:::
 
 ::: {.proof}
-The explicit expression of $u^{(3)}(\lambda)$ follows by direct differentiation of $u(\lambda)= \ln\left( \frac{1}{N}\sum_{k=1}^{N}e^{\lambda k}\right)$ and using the closed-form expression for the geometric sum. Then, consider the auxiliary function
+The explicit expression is obtained by differentiating the finite geometric sum. Setting $x=\lambda/2$ and $k(x)=x^3\cosh x/\sinh^3 x$, we get
 $$
-f(t) = \frac{t(t + 1)}{(1 - t)^3}, \quad \text{for } t = e^{\lambda} > 1.
+ u^{(3)}(\lambda)=\frac{k(Nx)-k(x)}{4x^3}.
 $$
-Its derivative is:
-$$
-f'(t) = \frac{1 + 4t + t^2}{(1 - t)^4}.
-$$
-Since both the numerator and the denominator are strictly positive for all $t > 1$, we conclude that $f'(t) > 0$. Hence, $f$ is strictly increasing on the interval $(1, \infty)$. Now fix $\lambda > 0$, so that $t = e^{\lambda} > 1$. Since $N \geq 2$, we have $t^N > t$. By the monotonicity of $f$, it follows that
-$$
-f(t^N) > f(t),
-$$
-which yields the inequality
-$$
-\frac{e^{\lambda N}(1 + e^{\lambda N})}{(1 - e^{\lambda N})^3} > \frac{e^{\lambda}(1 + e^{\lambda})}{(1 - e^{\lambda})^3}.
-$$
-Furthermore, since $N^3 \geq 8$ for all $N \geq 2$, we obtain
-$$
-\frac{N^3 e^{\lambda N}(1 + e^{\lambda N})}{(1 - e^{\lambda N})^3} > \frac{e^{\lambda}(1 + e^{\lambda})}{(1 - e^{\lambda})^3}.
-$$
-Therefore, the third derivative of the log-partition function satisfies
-$$
-u^{(3)}(\lambda) 
-= - \frac{N^3 e^{\lambda N}(1 + e^{\lambda N})}{(1 - e^{\lambda N})^3}
-+ \frac{e^{\lambda}(1 + e^{\lambda})}{(1 - e^{\lambda})^3}
-< 0 \,\,\,,\,\, \forall \,\lambda>0
-$$
-which completes the proof of the lemma.
+For $x>0$, multiplying $-(\log k)'(x)$ by $x\sinh x\cosh x$ gives
+$A(x)=x(3+2\sinh^2x)-3\sinh x\cosh x$.
+We have $A(0)=0$ and $A'(x)=4\sinh x(x\cosh x-\sinh x)>0$, since the bracket vanishes at zero and has derivative $x\sinh x>0$. Hence $k$ is strictly decreasing and, since $Nx>x$, the claimed strict sign follows.
 :::
 
 The end of the proof of @thm-discrete-distribution is now straightforward.
@@ -920,9 +891,11 @@ As $\operatorname{Var}[Z_{\lambda}]$ is an even function of $\lambda$, it follow
 $$
 \operatorname{Var}[Z_{\lambda}] \leq \operatorname{Var}[Z_0] = \operatorname{Var}[Y], \quad \forall\, \lambda \in \mathbb{R}.
 $$
-Hence, for any $\sigma^2 \geq \operatorname{Var}[Y]$, we have $g_{\sigma,N}^{(2)}(\lambda) = \sigma^2 - \operatorname{Var}[Z_\lambda] \geq 0$, with equality if and only if $\lambda = 0$. Finally for any $\sigma^2 \geq \operatorname{Var}[Y]$, given that $g_{\sigma,N}^{(2)}(\lambda)$ has no solution on $\mathbb{R}^*_+ \text{ and } \mathbb{R}^*_-$, it follows from @prp-g2zeros that $g_{\sigma,N}$ is non-negative on $\mathbb{R}$. 
-This shows that $Y$ is strictly sub-Gaussian ending the proof.
-:::
+Hence for any $\sigma^2\ge\operatorname{Var}[Y]$ we have $g_{\sigma,N}^{(2)}(\lambda)=\sigma^2-\operatorname{Var}[Z_\lambda]\ge0$, with equality precisely when both $\sigma^2=\operatorname{Var}[Y]$ and $\lambda=0$. Since $g_{\sigma,N}(0)=g'_{\sigma,N}(0)=0$, convexity gives $g_{\sigma,N}\ge0$ on $\mathbb R$. This shows that $Y$ is strictly sub-Gaussian.
+
+# Use of generative AI {.unnumbered}
+
+OpenAI’s ChatGPT (Codex) helped shape the revision by drafting parts of the corrected proofs and by revising and testing the numerical code.
 
 # References {.unnumbered}
 

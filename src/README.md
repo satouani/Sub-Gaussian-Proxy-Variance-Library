@@ -46,47 +46,73 @@ To ensure reproducibility, we provide a validation suite that replicates the pap
 * `numpy`
 * `scipy`
 * `matplotlib`
-
-### Execution
-
-**Via Command Line:**
+* `mpmath` (increased internal precision for the three-mass, triangular, Beta and truncated laws)
 
 ```bash
-python -m tests.test_variance_proxy
+pip install -r src/requirements.txt
+```
 
+### Regression suite
+
+From the project root:
+
+```bash
+python -m pytest -v
+```
+
+* `tests/test_unit_variance_proxy.py`: smoke and regression tests for every routine of the package.
+* `tests/test_variance_proxy.py`: independent two-sided MGF cross-check of the three-mass solver (236 laws), regime boundaries, the negative-contact example, and reflection and scaling invariances.
+
+### Paper figures
+
+The figures of the paper (and the paired-classifier table of the supplement) are produced by `generate_figures.py` at the project root, which Quarto runs before rendering:
+
+```bash
+python generate_figures.py
+```
+
+### Visual checks
+
+```bash
+python -m tests.visual_checks
 ```
 
 **Via VS Code Debugger:**
-Use the provided `launch.json` configuration to run the `test_variance_proxy` module directly.
+Use the provided `launch.json` configuration to run the `tests.visual_checks` module directly. Each check is switched on or off by a flag at the top of the script.
 
 ---
 
 ## 📊 Expected Outputs
 
-The test script produces several plots and logs that validate the theoretical findings:
+The visual checks script (`tests/visual_checks.py`) produces several plots and logs that validate the theoretical findings:
 
-### 1. Numerical Equivalence
+### 1. Numerical Equivalence (`plot_sym_vs_asym`)
 
-The script compares `SubGaussian3MassAsymmetricProxy` and `SubGaussian3MassSymmetricProxy`. For , it calculates the maximum absolute error between the two different formulas.
+The script compares `SubGaussian3MassAsymmetricProxy` and `SubGaussian3MassSymmetricProxy`. For $p_1 = p_2 = p < 1/6$, it calculates the maximum absolute error between the two different formulas.
 
 * **Output:** `Numerical equivalence (rtol=1e-10): True`
-* **Significance:** Confirms that the two distinct mathematical approaches yield consistent results in the symmetric limit.
+* **Significance:** Confirms that the two distinct mathematical approaches yield consistent results in the symmetric limit. This is a consistency check only: the asymmetric cases are validated against the MGF by `tests/test_variance_proxy.py`.
 
-### 2. Beta & Bernoulli Reproduction
+### 2. Beta & Bernoulli Reproduction (`plot_marchal_arbel_2017_beta`)
 
 Reproduces Figure 1 from [Marchal and Arbel (2017)](https://projecteuclid.org/journals/electronic-communications-in-probability/volume-22/issue-none/On-the-sub-Gaussianity-of-the-Beta-and-Dirichlet-distributions/10.1214/17-ECP92.full), comparing the optimal proxy for Beta distributions against the Bernoulli case and the theoretical upper bound.
 
 
-### 3. 3-Mass Stability Sweep
+### 3. Symmetric Bounds (`plot_symmetric_bounds`)
 
-An exhaustive test runs through nearly 1,000,000 pairs of  to ensure that the numerical solver for the asymmetric case remains stable (Success rate: 1.0) and never produces `NaN` values within the valid simplex ().
+Plots $2p \le \sigma^2_{\mathrm{opt}} \le \sigma^2_{\mathrm{up}} = (1-2p)^2/(4(1-4p))$ for the symmetric 3-mass law with $p < 1/6$.
+
+### 4. 3-Mass Stability Sweep (`sweep_asymmetric_nan`, off by default)
+
+An exhaustive run (249,500 pairs, about 7 minutes) through every pair $(p_1, p_2)$ of the $0.001$ grid with $p_1 \le p_2$ and $p_1 + p_2 < 1$ (the other pairs are reflections), to ensure that the numerical solver for the asymmetric case remains stable and never produces `NaN` values (success rate 1.0). It checks finiteness only, not the values.
 
 ---
 
 ## 📂 Repository Structure
 
 * `src/`: Contains the core logic for `variance_proxy`.
-* `tests/`: Contains `test_variance_proxy.py` used for validation and figure reproduction.
+* `tests/`: Contains the regression suite (`test_unit_variance_proxy.py`, `test_variance_proxy.py`), `visual_checks.py` for interactive sanity plots and the usage demo notebook.
+* `generate_figures.py`: produces the figures of the paper.
 * `notebooks/`: (Optional) If you have Quarto/Jupyter examples for Computo.
 
 ---

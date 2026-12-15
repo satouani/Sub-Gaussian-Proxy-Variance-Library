@@ -3,10 +3,13 @@ Figures for the paper:
 "Optimal sub-Gaussian variance proxy for 3-mass distributions"
 Atouani, Marchal, Arbel
 
-Reproduces Figures 1, 2, 3, 4.
+Reproduces Figures 2–4 and the paired-classifier table.
 """
 
 import os
+from math import log, sqrt
+from pathlib import Path
+from src.variance_proxy import SubGaussian3MassSymmetricProxy
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')   # non-interactive backend for pre-render
@@ -114,21 +117,7 @@ def sigma2_2_sym(p):
 
 def sigma2_opt_sym(p):
     """Optimal variance proxy for symmetric 3-mass (Theorem 3.1)."""
-    if p >= 1 / 6:
-        return 2 * p          # strictly sub-Gaussian
-    # Solve: p*lam*sinh(lam) - (1-2p+2p*cosh(lam)) * log(1-2p+2p*cosh(lam)) = 0
-    lambda0 = np.arccosh((1 - 4 * p - 4 * p**2) / (2 * p * (1 - 2 * p)))
-
-    def eq(lam):
-        v = 1 - 2 * p + 2 * p * np.cosh(lam)
-        return p * lam * np.sinh(lam) - v * np.log(v)
-
-    try:
-        lam_c = brentq(eq, lambda0 + 1e-9, 60, xtol=1e-12)
-        return 2 * p * np.sinh(lam_c) / (lam_c * (2 * p * np.cosh(lam_c) + 1 - 2 * p))
-    except Exception:
-        return 2 * p
-
+    return SubGaussian3MassSymmetricProxy(p).subgaussian_optimal_variance_proxy()[0]
 
 
 # ─────────────────────────────────────────────────────────────
@@ -163,32 +152,12 @@ def is_local_minimum(lam_c, p1, p2, eps=0.3, n=500):
 # ─────────────────────────────────────────────────────────────
 
 def compute_figure2(p1=0.05, p2=0.01, lam_min=-7.0, lam_max=11.5, n_pts=60_000):
-    """Compute zeros of the non-centered F and classify them as local minima."""
-    p3 = 1 - p1 - p2
-    def _u0(l): return p1*np.exp(-l) + p2*np.exp(l) + p3
-    def _u1(l): return -p1*np.exp(-l) + p2*np.exp(l)
-    def _F(l):  return l * (_u1(l) / _u0(l)) - 2*np.log(_u0(l))
-    def _sc(l): return (_u1(l) / _u0(l)) / l
-    def _gY(l, s2): return 0.5*l**2*s2 - np.log(_u0(l))
-
+    """Compute the centered stationarity function and values at the three illustrated contacts."""
     lams = np.linspace(lam_min, lam_max, n_pts)
-    fvals = np.vectorize(_F)(lams)
-
-    zeros = []
-    for i in range(len(lams) - 1):
-        if lams[i] * lams[i+1] > 0 and fvals[i] * fvals[i+1] < 0:
-            try:
-                zeros.append(brentq(_F, lams[i], lams[i+1], xtol=1e-10))
-            except Exception:
-                pass
-
-    sc_vals = [_sc(z) for z in zeros]
-
-    def _is_min(z, eps=0.4):
-        ls = np.linspace(z - eps, z + eps, 500)
-        return bool(np.min(np.vectorize(lambda l: _gY(l, _sc(z)))(ls)) >= -1e-6)
-
-    colors = ["#448C2A" if _is_min(z) else "#A32920" for z in zeros]
+    fvals = F(lams, p1, p2)
+    zeros = find_nonzero_zeros(p1, p2, lam_min, lam_max, n_pts)
+    sc_vals = [MY_prime(z, p1, p2) / z for z in zeros]
+    colors = ["#448C2A" if is_local_minimum(z, p1, p2)[0] else "#A32920" for z in zeros]
 
     return {
         "lams": lams, "fvals": fvals,
@@ -211,11 +180,11 @@ def plot_figure2(data=None, save=True):
     p2        = data["p2"]
     p3        = 1 - p1 - p2
 
-    print(f"Zeros of F_alt: {[f'{z:.4f}' for z in zeros]}")
+    print(f"Nonzero stationary tilts: {[f'{z:.4f}' for z in zeros]}")
     print(f"sc values:      {[f'{s:.4f}' for s in sc_vals]}")
 
     def u0(lam): return p1*np.exp(-lam) + p2*np.exp(lam) + p3
-    def gY_alt(lam, sigma2): return 0.5 * lam**2 * sigma2 - np.log(u0(lam))
+    def gY_alt(lam, sigma2): return gY(lam, sigma2, p1, p2)
 
     plt.rcParams.update({"text.usetex": False, "font.family": "serif", "font.size": 11})
 
@@ -303,7 +272,7 @@ def plot_figure2(data=None, save=True):
     box_green = "#448C2A"
     box_blue  = "#4A5AFF"
 
-    ax.annotate(rf"$\sigma_{{\mathrm{{opt}}}}^2 = s_{{c_1}} \approx {sc_vals[0]:.2f}$",
+    ax.annotate(rf"$\sigma_{{\mathrm{{opt}}}}^2 = s_{{c_1}} \approx {sc_vals[0]:.3f}$",
                 xy=(zeros[0], 0), xycoords="data",
                 xytext=(zeros[0] - 0.2, -0.25), textcoords="data",
                 ha="center", va="center", fontsize=10,
@@ -317,7 +286,7 @@ def plot_figure2(data=None, save=True):
                 bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor=box_blue, lw=1.5),
                 arrowprops=dict(arrowstyle="-", color=box_blue, linestyle="--", lw=1.2), zorder=4)
 
-    ax.annotate(rf"$s_{{c_2}} \approx {sc_vals[2]:.2f}$",
+    ax.annotate(rf"$s_{{c_2}} \approx {sc_vals[2]:.3f}$",
                 xy=(zeros[2], 0), xycoords="data",
                 xytext=(zeros[2] - 0.7, -0.25), textcoords="data",
                 ha="center", va="center", fontsize=10,
@@ -455,7 +424,7 @@ def compute_figure4(p1=0.13, p2=0.25, n_curves=9):
     sigma2_upper = 2*np.sqrt(p1*p2) / (p3 + 2*np.sqrt(p1*p2))
 
     lams = np.linspace(-1.05, 0.45, 2000)
-    sigma2_list = np.linspace(sigma2_upper, var_Y, n_curves)
+    sigma2_list = np.sort(np.append(np.linspace(sigma2_upper, var_Y, n_curves), sigma2_opt))[::-1]
     g_curves = [gY(lams, s2, p1, p2) for s2 in sigma2_list]
 
     return {
@@ -484,7 +453,7 @@ def plot_figure4(data=None, save=True):
 
     for i, (s2, gvals) in enumerate(zip(sigma2_list, g_curves)):
         diff = abs(s2 - sigma2_opt)
-        if diff == min(abs(sigma2_list - sigma2_opt)):
+        if s2 == sigma2_opt:
             ax.plot(lams, gvals, color="darkorange", linewidth=3, zorder=5,
                     label=rf"$\sigma^2_{{\mathrm{{opt}}}} \approx {sigma2_opt:.3f}$")
         else:
@@ -540,9 +509,32 @@ def plot_figure4(data=None, save=True):
         plt.show()
 
 
+def write_classifier_table():
+    """Write the two-sided confidence radii used in Section 5.4."""
+    q_upper, proxy_upper = 0.20, 0.234
+    log_tail = log(2 / 0.05)
+    rows = [
+        "| Labeled examples | Range-only Hoeffding | Bernstein | Ours (Three-point proxy) |",
+        # Dash counts set the relative column widths in Pandoc.
+        "|------------------:|----------------------:|-----------:|--------------------------:|",
+    ]
+    for n in (100, 1000):
+        c = (1 + q_upper) * log_tail / (3 * n)
+        hoeffding = sqrt(2 * log_tail / n)
+        three_point = sqrt(2 * proxy_upper * log_tail / n)
+        bernstein = c + sqrt(2 * q_upper * log_tail / n + c**2)
+        radii = [hoeffding, bernstein, three_point]
+        best = min(radii)
+        cells = [f"**{r:.3f}**" if r == best else f"{r:.3f}" for r in radii]
+        rows.append(f"| {n:,} | " + " | ".join(cells) + " |")
+    table = Path(__file__).resolve().parent / "supplement" / "paired-radii.md"
+    table.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     os.makedirs("figures", exist_ok=True)
     print("\n=== Figure 2 ===")
+    write_classifier_table()
     plot_figure2()
     print("\n=== Figure 3 ===")
     plot_figure3()
