@@ -493,7 +493,7 @@ def plot_figure4(data=None, save=True):
     # y-axis arrow + g label at the top, centered on the axis
     ax.annotate("", xy=(0, ymax * 1.15), xytext=(0, ymin * 1.08),
                 arrowprops=dict(arrowstyle="-|>", color="k", lw=1.2), annotation_clip=False)
-    ax.text(-0.015, ymax * 1.12, r"$g_{\sigma,p}(\lambda)$", fontsize=12,
+    ax.text(-0.015, ymax * 1.12, r"$g_{\sigma,p_1,p_2}(\lambda)$", fontsize=12,
             ha="right", va="center")
 
     ax.legend(fontsize=10, frameon=False)

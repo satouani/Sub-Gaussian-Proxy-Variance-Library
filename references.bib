@@ -1,7 +1,8 @@
-@article{zhou2024towards,
+@inproceedings{zhou2024towards,
   title={Towards efficient and optimal covariance-adaptive algorithms for combinatorial semi-bandits},
   author={Zhou, Julien and Gaillard, Pierre and Rahier, Thibaud and Zenati, Houssam and Arbel, Julyan},
-  journal={Advances in Neural Information Processing Systems},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={37}, pages={30474--30521}, doi={10.52202/079017-0959},
   year={2024}
 }
 
@@ -11,13 +12,16 @@
   journal={Journal of Machine Learning Research},
   volume={3},
   pages={397--422},
+  url={https://www.jmlr.org/papers/v3/auer02a.html},
   year={2002}
 }
 
 @inproceedings{garivier2011kl,
   title={{The KL-UCB algorithm for bounded stochastic bandits and beyond}},
   author={Garivier, Aur{\'e}lien and Capp{\'e}, Olivier},
-  booktitle={Conference on Learning Theory},
+  booktitle={Proceedings of the 24th Annual Conference on Learning Theory},
+  series={Proceedings of Machine Learning Research}, volume={19}, pages={359--376},
+  url={https://proceedings.mlr.press/v19/garivier11a.html},
   year={2011},
 }
 
@@ -25,7 +29,8 @@
   title={{Large deviations for Dirichlet processes and Poisson-Dirichlet distribution with two parameters}},
   journal  = {Electron. J. Probab.},
   author={Feng, Shui},
-  year={2007}
+  year={2007},
+  volume={12}, pages={787--807}, doi={10.1214/EJP.v12-417}
 }
 
 @article{doss1982tails,
@@ -47,12 +52,12 @@
 	journal = {The Annals of Statistics},
 	number = {2},
 	pages = {209--230},
-	publisher = {JSTOR},
+	doi = {10.1214/aos/1176342360},
+	publisher = {Institute of Mathematical Statistics},
 	title = {{A Bayesian analysis of some nonparametric problems}},
 	volume = {1},
 	year = {1973},
 }
-
 
 @article{pitman1997two,
 	author = {Pitman, Jim and Yor, Marc},
@@ -63,10 +68,10 @@
 	pages = {855--900},
 	publisher = {Institute of Mathematical Statistics},
 	title = {{The two-parameter Poisson-Dirichlet distribution derived from a stable subordinator}},
+	doi = {10.1214/aop/1024404422},
 	volume = {25},
 	year = {1997},
 }
-
 
 @article{deblasi2015gibbs,
 	author = {De Blasi, Pierpaolo and Favaro, Stefano and Lijoi, Antonio and Mena, Rams{\'e}s H and Pr{\"{u}}nster, Igor and Ruggiero, Matteo},
@@ -78,8 +83,8 @@
 	publisher = {IEEE},
 	title = {{Are Gibbs-type priors the most natural generalization of the Dirichlet process?}},
 	volume = {37},
+	doi = {10.1109/TPAMI.2013.217},
 	year = {2015}}
-
 
 @book{ghosal2017fundamentals,
 	author = {Ghosal, Subhashis and Van der Vaart, Aad},
@@ -90,59 +95,63 @@
 	volume = {44},
 	year = {2017}}
 
-
 @article{berend2013concentration,
-	author = {Berend, Daniel and Kontorovich, Aryeh},
-	date-added = {2016-10-14 14:31:58 +0000},
-	date-modified = {2016-10-14 14:54:52 +0000},
-	journal = {Electronic Communications in Probability},
-	number = {3},
-	pages = {1--7},
-	publisher = {The Institute of Mathematical Statistics and the Bernoulli Society},
-	title = {On the concentration of the missing mass},
-	volume = {18},
-	year = {2013},}
+  author  = {Berend, Daniel and Kontorovich, Aryeh},
+  title   = {On the concentration of the missing mass},
+  journal = {Electronic Communications in Probability},
+  year    = {2013},
+  volume  = {18},
+  pages   = {article 3, 1--7},
+  eid     = {3},
+  doi     = {10.1214/ECP.v18-2359}
+}
 
 @article{buldygin1980sub,
   title={{Sub-Gaussian random variables}},
-  author={Buldygin, Valerii and Kozachenko, Yu },
+  author={Buldygin, V. V. and Kozachenko, Yu. V.},
   journal={Ukrainian Mathematical Journal},
   volume={32},
   pages={483--489},
+  number={6}, doi={10.1007/BF01087176},
   year={1980},
   publisher={Springer}
 }
 
 @article{buldygin2013sub,
-  title={{The sub-Gaussian norm of a binary random variable}},
-  author={Buldygin, Valerii V and Moskvichova, K},
-  journal={Theory of Probability and Mathematical Statistics},
-  volume={86},
-  pages={33--49},
-  year={2013}
+  author  = {Buldygin, V. V. and Moskvichova, K. K.},
+  title   = {{The sub-Gaussian norm of a binary random variable}},
+  journal = {Theory of Probability and Mathematical Statistics},
+  year    = {2013},
+  volume  = {86},
+  pages   = {33--49},
+  doi     = {10.1090/S0094-9000-2013-00887-4}
 }
 
-@article{Kearns1998LargeDM,
-  title={Large Deviation Methods for Approximate Probabilistic Inference},
-  author={Michael Kearns and Lawrence K. Saul},
-  journal={UAI},
-  year={1998},
+@inproceedings{Kearns1998LargeDM,
+  author    = {Kearns, Michael J. and Saul, Lawrence K.},
+  title     = {Large deviation methods for approximate probabilistic inference},
+  booktitle = {Proceedings of the Fourteenth Conference on Uncertainty in Artificial Intelligence},
+  year      = {1998},
+  pages     = {311--319},
+  url       = {https://mlanthology.org/uai/1998/kearns1998uai-large/}
 }
 
 @inproceedings{rudelson2010non,
   title={Non-asymptotic theory of random matrices: extreme singular values},
   author={Rudelson, Mark and Vershynin, Roman},
-  booktitle={Proceedings of the ICM},
+  booktitle={Proceedings of the International Congress of Mathematicians, Hyderabad},
+  volume={3}, pages={1576--1602}, publisher={Hindustan Book Agency},
   year={2010},
 }
 
 @article{bubeck2012regret,
   title={Regret analysis of stochastic and nonstochastic multi-armed bandit problems},
-  author={Bubeck, S{\'e}bastien and Cesa-Bianchi, Nicolo and others},
+  author={Bubeck, S{\'e}bastien and Cesa-Bianchi, Nicol{\`o}},
   journal={Foundations and Trends{\textregistered} in Machine Learning},
   volume={5},
   number={1},
   pages={1--122},
+  doi={10.1561/2200000024},
   year={2012},
   publisher={Now Publishers, Inc.}
 }
@@ -150,9 +159,11 @@
 @inproceedings{zhou2025logarithmic,
   title={Logarithmic Regret for Unconstrained Submodular Maximization Stochastic Bandit},
   author={Zhou, Julien and Gaillard, Pierre and Rahier, Thibaud and Arbel, Julyan},
-  booktitle={ALT 2025-36th International Conference on Algorithmic Learning Theory},
+  booktitle={Proceedings of the 36th International Conference on Algorithmic Learning Theory},
   volume={272},
-  pages={1--25},
+  series={Proceedings of Machine Learning Research},
+  url={https://proceedings.mlr.press/v272/zhou25a.html},
+  pages={1361--1385},
   year={2025},
   organization={PMLR}
 }
@@ -161,6 +172,7 @@
   title={{Sub-Weibull distributions: Generalizing sub-Gaussian and sub-Exponential properties to heavier tailed distributions}},
   author={Vladimirova, Mariia and Girard, St{\'e}phane and Nguyen, Hien and Arbel, Julyan},
   journal={Stat},
+  pages={e318}, doi={10.1002/sta4.318},
   volume={9},
   number={1},
   year={2020},
@@ -170,7 +182,9 @@
 @inproceedings{vladimirova2019understanding,
   title={{Understanding priors in Bayesian neural networks at the unit level}},
   author={Vladimirova, Mariia and Verbeek, Jakob and Mesejo, Pablo and Arbel, Julyan},
-  booktitle={International Conference on Machine Learning},
+  booktitle={Proceedings of the 36th International Conference on Machine Learning},
+  series={Proceedings of Machine Learning Research}, volume={97}, pages={6458--6467},
+  url={https://proceedings.mlr.press/v97/vladimirova19a.html},
   year={2019},
 }
 
@@ -182,20 +196,24 @@
 }
 
 @article{barreto2024optimal,
-  title={{Optimal sub-Gaussian variance proxy for truncated Gaussian and exponential random variables}},
-  author={Barreto, Mathias and Marchal, Olivier and Arbel, Julyan},
-  journal={Statistics and Probability Letters},
-  year={2025}
+  author  = {Barreto, Mathias and Marchal, Olivier and Arbel, Julyan},
+  title   = {{Optimal sub-Gaussian variance proxy for truncated Gaussian and exponential random variables}},
+  journal = {Statistics \& Probability Letters},
+  year    = {2026},
+  volume  = {228},
+  pages   = {110555},
+  doi     = {10.1016/j.spl.2025.110555}
 }
 
 @article{bobkov2024strictly,
-  title={Strictly subgaussian probability distributions},
-  author={Bobkov, SG and Chistyakov, GP and G{\"o}tze, Friedrich},
-  journal={Electronic Journal of Probability},
-  volume={29},
-  pages={1--28},
-  year={2024},
-  publisher={The Institute of Mathematical Statistics and the Bernoulli Society}
+  author  = {Bobkov, S. G. and Chistyakov, G. P. and G{\"o}tze, F.},
+  title   = {Strictly subgaussian probability distributions},
+  journal = {Electronic Journal of Probability},
+  year    = {2024},
+  volume  = {29},
+  pages   = {article 62, 1--28},
+  eid     = {62},
+  doi     = {10.1214/24-EJP1120}
 }
 
 @article{Kahane1960PropritsLD,
@@ -204,14 +222,14 @@
   journal={Studia Mathematica},
   year={1960},
   volume={19},
-  pages={1-25},
+  pages={1--25}, doi={10.4064/sm-19-1-1-25},
 }
-
 
 @book{boucheron2003concentration,
     author = {Boucheron, St\'{e}phane and Lugosi, G\'{a}bor and Massart, Pascal},
     title = {Concentration Inequalities: A Nonasymptotic Theory of Independence},
     publisher = {Oxford University Press},
+    doi = {10.1093/acprof:oso/9780199535255.001.0001},
     year = {2013},
 }
 
@@ -222,6 +240,7 @@
   volume={10},
   number={1-2},
   pages={1--246},
+  doi={10.1561/0100000064},
   year={2013},
   publisher={Now Publishers, Inc.}
 }
@@ -229,10 +248,11 @@
 @article{pisier2016subgaussian,
   title={{Subgaussian sequences in probability and Fourier analysis}},
   author={Pisier, Gilles},
-  journal={arXiv preprint arXiv:1607.01053},
+  journal={The Graduate Journal of Mathematics},
+  volume={1}, pages={59--78},
+  url={https://arxiv.org/abs/1607.01053},
   year={2016}
 }
-
 
 @book{catoni2007pac,
   author       = {Olivier Catoni},
@@ -243,47 +263,36 @@
   year         = {2007},
 }
 
-
-
-
 @article{Hoeffding1963,
-  author    = {Wassily Hoeffding},
-  title     = {{Probability Inequalities for Sums of Bounded Random Variables}},
-  journal   = {Journal of the American Statistical Association},
-  year      = {1963},
-  volume    = {58},
-  number    = {301},
-  pages     = {13--30},
+  author  = {Hoeffding, Wassily},
+  title   = {Probability inequalities for sums of bounded random variables},
+  journal = {Journal of the American Statistical Association},
+  year    = {1963},
+  volume  = {58},
+  number  = {301},
+  pages   = {13--30},
+  doi     = {10.1080/01621459.1963.10500830}
 }
 
 @article{marchal2017sub,
-  title={{On the sub-Gaussianity of the Beta and Dirichlet distributions}},
-  author={Marchal, Olivier and Arbel, Julyan},
-  journal={Electronic Communications in Probability},
-  year={2017},
-  volume= {22},
-  number= {54},
-  pages= {1--14},
+  author  = {Marchal, Olivier and Arbel, Julyan},
+  title   = {{On the sub-Gaussianity of the Beta and Dirichlet distributions}},
+  journal = {Electronic Communications in Probability},
+  year    = {2017},
+  volume  = {22},
+  pages   = {article 54, 1--14},
+  eid     = {54},
+  doi     = {10.1214/17-ECP92}
 }
 
 @article{arbel2020strict,
-  title={{On strict sub-Gaussianity, optimal proxy variance and symmetry for bounded random variables}},
-  author={Arbel, Julyan and Marchal, Olivier and Nguyen, Hien D},
-  journal={ESAIM: P-S},
-  volume={24},
-  pages={39--55},
-  year={2020},
-  publisher={EDP Sciences}
-}
-
-@article{bobkov2024strictly,
-  title={Strictly subgaussian probability distributions},
-  author={Bobkov, SG and Chistyakov, GP and G{\"o}tze, Friedrich},
-  journal={Electronic Journal of Probability},
-  volume={29},
-  pages={1--28},
-  year={2024},
-  publisher={The Institute of Mathematical Statistics and the Bernoulli Society}
+  author  = {Arbel, Julyan and Marchal, Olivier and Nguyen, Hien D.},
+  title   = {{On strict sub-Gaussianity, optimal proxy variance and symmetry for bounded random variables}},
+  journal = {ESAIM: Probability and Statistics},
+  year    = {2020},
+  volume  = {24},
+  pages   = {39--55},
+  doi     = {10.1051/ps/2019018}
 }
 
 @article{bht2006,

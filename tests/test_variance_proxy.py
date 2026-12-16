@@ -57,7 +57,7 @@ def independent_max(l,r):
 def test_referee_examples():
     assert SubGaussian3MassSymmetricProxy(.25).subgaussian_optimal_variance_proxy() == (.5, 0)
     v, z = solve(.01, .5)
-    assert v == pytest.approx(.2717922535609384, abs=5e-15)
+    assert v == pytest.approx(.2717922535609384, abs=5e-15, rel=0)
     assert z == pytest.approx(-.4750114150952623, abs=5e-13)
     assert v > direct_h(-.5, .01, .5)
     v, z = solve(1e-12, 1e-12)
@@ -154,3 +154,18 @@ def test_independent_comparison():
         for tilt in (-40, -10, -3, -1, -.01, 0, .01, 1, 3, 10, 40):
             assert direct_h(tilt, l, r) <= v+3e-12, (l, r, tilt)
     print(f"Independent two-sided comparison: {len(errors)} laws; max |difference|={max(errors):.3g}")
+
+def test_public_three_point_edge_cases():
+    # A convergent to the strict-curve root at p1 = 1/20. The reference
+    # tilt was computed from the original centered MGF at 700 digits.
+    l = Fraction(1,20)
+    r = Fraction(446686503422642511272974529772421744299,
+                 1317570775618718629458325645077317709673)
+    v, tilt = solve(l,r)
+    assert tilt == pytest.approx(-6.850374243000592e-79, rel=2e-13, abs=0)
+    sym = SubGaussian3MassSymmetricProxy(Fraction(1,10),3)
+    assert sym.subgaussian_optimal_variance_proxy() == solve(Fraction(1,10),Fraction(1,10),3)
+    assert (sym.sigma_opt_squared, sym.lambda_star) == sym.subgaussian_optimal_variance_proxy()
+    assert solve(0,0,1e155) == (0,0)
+    with pytest.raises(ValueError):
+        SubGaussian3MassSymmetricProxy(.1,0)

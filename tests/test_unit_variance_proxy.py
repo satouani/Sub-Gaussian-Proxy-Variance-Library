@@ -113,42 +113,70 @@ def test_extreme_regressions():
         subgaussian_proxy_variance_truncated_normal as normal,
     )
     from scipy.integrate import quad
-    mp.dps = 50
 
-    # Truncated normal far in the upper tail: Φ(β) - Φ(α) cancels in floating point.
-    a, b = mpf(8), mpf(10)
-    Z = ncdf(b) - ncdf(a)
-    m = mpquad(lambda x: x * npdf(x), [a, b]) / Z
-    def h_normal(l):
-        l = mpf(l)
-        return float(2 * log(mpquad(lambda x: exp(l * (x - m)) * npdf(x), [a, b]) / Z) / l**2)
-    ref, _ = _independent_max(h_normal, list(np.linspace(5, 40, 71)))
-    assert normal(8, 10, 0, 1) == pytest.approx(ref, rel=1e-8)
-    assert 0 < normal(12, 14, 0, 1) < 1
-
-    # Concentrated Beta laws: the maximizer lies far beyond |λ| = 100.
-    for al, be, lam_ref in [(50, 1, -170.2), (200, 3, -666.1)]:
-        mu = mpf(al) / (al + be)
-        def h_beta(l):
+    with mp.workdps(50):
+        # Truncated normal far in the upper tail: Φ(β) - Φ(α) cancels in floating point.
+        a, b = mpf(8), mpf(10)
+        Z = ncdf(b) - ncdf(a)
+        m = mpquad(lambda x: x * npdf(x), [a, b]) / Z
+        def h_normal(l):
             l = mpf(l)
-            return float(2 * (log(hyp1f1(al, al + be, l)) - l * mu) / l**2)
-        ref, _ = _independent_max(h_beta, list(-np.geomspace(1, 3000, 400)))
-        v, lam = SubGaussianBetaProxy(al, be).subgaussian_optimal_variance_proxy()
-        assert v == pytest.approx(ref, rel=1e-8)
-        assert lam == pytest.approx(lam_ref, rel=1e-2)
+            return float(2 * log(mpquad(lambda x: exp(l * (x - m)) * npdf(x), [a, b]) / Z) / l**2)
+        ref, _ = _independent_max(h_normal, list(np.linspace(5, 40, 71)))
+        assert normal(8, 10, 0, 1) == pytest.approx(ref, rel=1e-8)
+        assert 0 < normal(12, 14, 0, 1) < 1
 
-    # Kumaraswamy(2,3) for large negative λ: the power series loses all precision there.
-    ku = SubGaussianKumaraswamyProxy(2, 3)
-    for z in (-60, -200):
-        mgf = quad(lambda x: np.exp(z * (x - ku.mu)) * 6 * x * (1 - x * x)**2, 0, 1,
-                   epsabs=0, epsrel=1e-13, limit=300)[0]
-        assert ku.h_kumar(z) == pytest.approx(2 * np.log(mgf) / z**2, rel=1e-9)
+        # Concentrated Beta laws: the maximizer lies far beyond |λ| = 100.
+        for al, be, lam_ref in [(50, 1, -170.2), (200, 3, -666.1)]:
+            mu = mpf(al) / (al + be)
+            def h_beta(l):
+                l = mpf(l)
+                return float(2 * (log(hyp1f1(al, al + be, l)) - l * mu) / l**2)
+            ref, _ = _independent_max(h_beta, list(-np.geomspace(1, 3000, 400)))
+            v, lam = SubGaussianBetaProxy(al, be).subgaussian_optimal_variance_proxy()
+            assert v == pytest.approx(ref, rel=1e-8)
+            assert lam == pytest.approx(lam_ref, rel=1e-2)
 
-    # Kumaraswamy(1, β) is Beta(1, β): under a large tilt the mass sits where
-    # 1 - u ≈ (1 - x)^β underflows, which defeats a quantile-based integral.
-    ku = SubGaussianKumaraswamyProxy(1, 40)
-    for z in (60, 200, 3000):
-        exact = float(2 * (log(hyp1f1(1, 41, z)) - z * mpf(1) / 41) / z**2)
-        assert ku.h_kumar(z) == pytest.approx(exact, rel=1e-10)
+        # Kumaraswamy(2,3) for large negative λ: the power series loses all precision there.
+        ku = SubGaussianKumaraswamyProxy(2, 3)
+        for z in (-60, -200):
+            mgf = quad(lambda x: np.exp(z * (x - ku.mu)) * 6 * x * (1 - x * x)**2, 0, 1,
+                       epsabs=0, epsrel=1e-13, limit=300)[0]
+            assert ku.h_kumar(z) == pytest.approx(2 * np.log(mgf) / z**2, rel=1e-9)
+
+        # Kumaraswamy(1, β) is Beta(1, β): under a large tilt the mass sits where
+        # 1 - u ≈ (1 - x)^β underflows, which defeats a quantile-based integral.
+        ku = SubGaussianKumaraswamyProxy(1, 40)
+        for z in (60, 200, 3000):
+            exact = float(2 * (log(hyp1f1(1, 41, z)) - z * mpf(1) / 41) / z**2)
+            assert ku.h_kumar(z) == pytest.approx(exact, rel=1e-10)
+        assert ku.subgaussian_optimal_variance_proxy()[0] == pytest.approx(
+            SubGaussianBetaProxy(1, 40).subgaussian_optimal_variance_proxy()[0], rel=1e-8)
+
+def test_scale_and_shape_regressions():
+    from mpmath import mp
+    from src.variance_proxy import (
+        SubGaussianKumaraswamyProxy, subgaussian_proxy_variance_truncated_normal as normal,
+        subgaussian_discrete_uniform_variance_proxy as discrete_uniform,
+        subgaussian_proxy_variance_truncated_exponential as exponential,
+    )
+    ref = SubGaussianTriangularProxy(1,2).subgaussian_optimal_variance_proxy()
+    result = SubGaussianTriangularProxy(.01,.02).subgaussian_optimal_variance_proxy()
+    assert result['sigma_opt_squared'] == pytest.approx(ref['sigma_opt_squared'] * 1e-4, rel=1e-10, abs=0)
+    assert result['lambda_opt'] == pytest.approx(ref['lambda_opt'] * 100, rel=1e-6)
+    assert normal(0,1e-20,0,1) == pytest.approx(1e-40 / 12, rel=5e-14, abs=0)
+    assert exponential(0.,1.,1e200) == pytest.approx(5e-201, rel=1e-15, abs=0)
+    assert discrete_uniform(1.,np.int64(10**10)) == float((10**20-1)/12)
+    assert subgaussian_proxy_variance_uniform(0.,4e154) == pytest.approx(16e307/1.2)
+    beta = SubGaussianBetaProxy(1e-9,2e-9)
+    with mp.workdps(55):
+        z = 2*mp.log(2)
+        a,b = mp.mpf('1e-9'),mp.mpf('2e-9')
+        lower = float(2*(mp.log(mp.hyp1f1(a,a+b,z)) - z/3)/z**2)
+    v, tilt = beta.subgaussian_optimal_variance_proxy()
+    assert v >= lower-2e-15 and tilt > 1
+    # In this narrow, asymmetric regime the two laws coincide exactly.
+    ku = SubGaussianKumaraswamyProxy(1e-6,1)
+    be = SubGaussianBetaProxy(1e-6,1)
     assert ku.subgaussian_optimal_variance_proxy()[0] == pytest.approx(
-        SubGaussianBetaProxy(1, 40).subgaussian_optimal_variance_proxy()[0], rel=1e-8)
+        be.subgaussian_optimal_variance_proxy()[0], rel=1e-11)
