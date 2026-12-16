@@ -370,7 +370,7 @@ Left: Symmetric 3-mass case @sec-symmthreepoints. Black: Optimal variance proxy 
 ::: {#thm-TheoSymmetric3mass}
 ## Optimal variance proxy for symmetric 3-mass distribution
 
-Let $X$ be a discrete random variable on the set $\{-a,0,a\}$ where $a > 0$ and $\mathbb{P}(X=-a)=p\,,\, \mathbb{P}(X=0)=1-2p\,,\, \mathbb{P}(X=a)=p$ where $p\in \left( 0,\frac{1}{2}\right)$. Set $Y=X/a$. The formulas below are stated for $Y$; the corresponding results for $X$ are obtained by multiplying the proxy by $a^2$ and dividing each maximizing tilt by $a$. We distinguish two regimes:
+Let $X$ be a discrete random variable on the set $\{-a,0,a\}$ where $a > 0$ and $\mathbb{P}(X=-a)=p\,,\, \mathbb{P}(X=0)=1-2p\,,\, \mathbb{P}(X=a)=p$ where $p\in \left( 0,\frac{1}{2}\right)$. Set $Y=X/a$. The formulas below are stated for $Y$; the corresponding results for $X$ are obtained by multiplying the proxy by $a^2$ and dividing each maximizer of $2M_Y(\lambda)/\lambda^2$ by $a$. We distinguish two regimes:
 
 **(i) Strictly sub-Gaussian regime.**
 If $p \in \left[\frac{1}{6}, \frac{1}{2}\right)$, then $Y$ is strictly sub-Gaussian, i.e.,
@@ -493,18 +493,18 @@ $$
 $$
 i.e.
 $$F(\lambda):=\lambda u_1(\lambda)-2u_0(\lambda)\ln u_0(\lambda)+ \lambda u_0(\lambda)(p_2-p_1)=0.$$ {#eq-F}
-For unequal masses, the candidate $2\lambda_0$ always gives the value $2(p_2-p_1)/\ln(p_2/p_1)$ of @thm-regime1. To decide whether this candidate is optimal, we define $f(x)=\ln(\rho+\cosh x)$ and $D(x)=xf'(x)-2(f(x)-f(0))$, and we denote by $d$ the unique positive zero of $D$. By the proof of @thm-TheoSymmetric3mass, applied with the outer mass $1/(2+2\rho)$, we have $0<\beta<d$. In what follows, a maximizing tilt is a maximizer of $2M_Y(\lambda)/\lambda^2$, whose value at $\lambda=0$ is $\operatorname{Var}[Y]$.
+For unequal masses, the candidate $2\lambda_0$ always gives the value $2(p_2-p_1)/\ln(p_2/p_1)$ of @thm-regime1. To decide whether this candidate is optimal, we define $f(x)=\ln(\rho+\cosh x)$ and $D(x)=xf'(x)-2(f(x)-f(0))$, and we denote by $d$ the unique positive zero of $D$. By the proof of @thm-TheoSymmetric3mass, applied with the outer mass $1/(2+2\rho)$, we have $0<\beta<d$. In what follows, the word maximizer always refers to the function $\lambda\mapsto 2M_Y(\lambda)/\lambda^2$, whose value at $\lambda=0$ is $\operatorname{Var}[Y]$.
 
 ::: {#thm-TheoRegime2}
 ## Optimal variance proxy for $p_3> 4\sqrt{p_1p_2}$
 
 Let $p_2>p_1>0$ with $p_3>4\sqrt{p_1p_2}$. The optimal variance proxy of $Y$ is given as follows.
 
-- For $-\beta<\lambda_0<0$ (resp. $-d<\lambda_0<-\beta$), @eq-F has exactly one root $\lambda_c$ in $(\lambda_0+\beta,\infty)$ (resp. in $(\lambda_0,\lambda_0+\beta)$). This root is the unique maximizing tilt and
+- For $-\beta<\lambda_0<0$ (resp. $-d<\lambda_0<-\beta$), @eq-F has exactly one root $\lambda_c$ in $(\lambda_0+\beta,\infty)$ (resp. in $(\lambda_0,\lambda_0+\beta)$). This root is the unique maximizer and
   $$
    \sigma_{\rm opt}^2=\frac{1}{\lambda_c}\left(\frac{u_1(\lambda_c)}{u_0(\lambda_c)}-\mu\right).
   $$
-- For $\lambda_0=-\beta$, $\sigma_{\rm opt}^2=\operatorname{Var}[Y]$, and the only maximizing tilt is zero.
+- For $\lambda_0=-\beta$, $\sigma_{\rm opt}^2=\operatorname{Var}[Y]$, and the only maximizer is $\lambda=0$.
 - For $\lambda_0\le-d$, $\sigma_{\rm opt}^2=\frac{2(p_2-p_1)}{\ln(p_2/p_1)}$, attained at $2\lambda_0$, and also at $\lambda_0$ when $\lambda_0=-d$.
 
 Moreover, the condition $\lambda_0\le-d$ is equivalent to
@@ -523,7 +523,7 @@ $$
 $$
 where $M_j[Y]=\mathbb E[(Y-\mu)^j]$. When $p_1=p_2=p$, this gives $F(\lambda)=p(1-6p)\lambda^4/6+O(\lambda^5)$, which is consistent with the non-strict regime $0<p<1/6$. For unequal outer masses, the third central moment $M_3[Y]=\mu(1-3(p_1+p_2)+2\mu^2)$ vanishes exactly at $\lambda_0=-\beta$ in this regime.
 :::
-Our results also relate to the work of @schlemm2016 on the Kearns--Saul inequality. For a sum of two independent Bernoulli variables with parameters $u,w\in(0,1)$, one has $p_1=(1-u)(1-w)$ and $p_2=uw$, and the coefficient in inequality (1.6) of @schlemm2016 is $\frac{2(p_2-p_1)}{\ln p_2-\ln p_1}$. Consequently, the condition sought in Problem 2 of that paper is exactly the logarithmic-mean regime described above and in @thm-regime1, including the diagonal case $p_1=p_2\ge1/6$ where this coefficient is understood as its limit $2p_1$. Finally, the degenerate cases are covered by @eq-KS after scaling: when an outer mass vanishes, a nonconstant law reduces to a Bernoulli law on two adjacent points, and when $p_3=0$ it reduces to a law on two points at distance two. A constant law has proxy zero.
+Our results also relate to the work of @schlemm2016 on the Kearns--Saul inequality. For a sum of two independent Bernoulli variables with parameters $u,w\in(0,1)$, one has $p_1=(1-u)(1-w)$ and $p_2=uw$, and inequality (1.6) of @schlemm2016 corresponds to the variance proxy $\frac{2(p_2-p_1)}{\ln p_2-\ln p_1}$, the coefficient of $t^2$ there being half this value. Consequently, the condition sought in Problem 2 of that paper is exactly the logarithmic-mean regime described above and in @thm-regime1, including the diagonal case $p_1=p_2\ge1/6$ where this proxy is understood as its limit $2p_1$. Finally, the degenerate cases are covered by @eq-KS after scaling: when an outer mass vanishes, a nonconstant law reduces to a Bernoulli law on two adjacent points, and when $p_3=0$ it reduces to a law on two points at distance two. A constant law has proxy zero.
 
 # Optimal variance proxy for the discrete uniform distribution {#sec-uniform}
 
@@ -643,9 +643,9 @@ Incorporating the disagreement bound cuts the Hoeffding radius by more than half
 
 To support reproducibility and facilitate the use of both existing and new theoretical results, we provide the Python implementation and tests with the article. The package handles discrete and continuous distributions, including truncated Gaussian and exponential laws.
 
-The implementation follows a unified principle. Whenever a closed-form expression is available, it is returned directly, as for the Bernoulli and binomial distributions, the continuous and discrete uniform distributions (see @thm-discrete-distribution), and the strictly sub-Gaussian symmetric three-mass regime. Otherwise, the three-mass solver relies on the intervals given in @thm-TheoSymmetric3mass and @thm-TheoRegime2. When the root is positive, the upper end of the bracket is enlarged until the stationarity function changes sign, whereas for a negative root the bracket is already finite. The maximizing tilt and the proxy are then obtained by bisection, with increased numerical precision near cancellations.
+The implementation follows a unified principle. Whenever a closed-form expression is available, it is returned directly, as for the Bernoulli and binomial distributions, the continuous and discrete uniform distributions (see @thm-discrete-distribution), and the strictly sub-Gaussian symmetric three-mass regime. Otherwise, the three-mass solver relies on the intervals given in @thm-TheoSymmetric3mass and @thm-TheoRegime2. When the root is positive, the upper end of the bracket is enlarged until the stationarity function changes sign, whereas for a negative root the bracket is already finite. The maximizer and the proxy are then obtained by bisection, with increased numerical precision near cancellations.
 
-The package primarily implements the characterization of the optimal variance proxy based on function $g_Y$ defined in @eq-g_Y and based on the cumulant-generating function of $Y-\mu$. For a nonzero maximizing tilt, the candidate proxy is obtained by solving  
+The package primarily implements the characterization of the optimal variance proxy based on function $g_Y$ defined in @eq-g_Y and based on the cumulant-generating function of $Y-\mu$. For a nonzero maximizer, the candidate proxy is obtained by solving  
 $$
 g_Y(\lambda;\sigma^2)=0, \qquad g'_Y(\lambda;\sigma^2)=0,
 $$
@@ -689,7 +689,7 @@ In this appendix, we prove @prp-AsymptInf, @thm-GeneralCharac, and @prp-g2zeros.
 
 
 
-**Proof of @prp-AsymptInf.** The function $h(\lambda)=2M_Y(\lambda)/\lambda^2$ extends continuously at zero with $h(0)=\operatorname{Var}[Y]$ and tends to zero at both infinities. It is therefore bounded, and any upper bound for $h$ is a variance proxy, so that $Y$ is sub-Gaussian. The limit of $g_Y$ follows directly from its definition. For $\lambda>0$, the convexity of $M_Y$ gives $0\le M_Y'(\lambda)\le[M_Y(2\lambda)-M_Y(\lambda)]/\lambda=o(\lambda)$ at infinity, and the same argument applied after reflection gives the estimate on the negative half-line. Thus $g_Y'(\lambda;\sigma^2)=\sigma^2\lambda+o(|\lambda|)$. Now assume that $Y$ is bounded. Then $M_Y''(\lambda)$ is the variance of $Y$ under the exponentially tilted law. If $B$ denotes the essential supremum of $Y$, the tilted probability of the event $\{Y\le B-\epsilon\}$ is at most $e^{-\lambda\epsilon/2}/\mathbb P(Y>B-\epsilon/2)$. Since $Y$ is bounded, the tilted laws thus converge in mean square to $B$ as $\lambda\to+\infty$, hence $M_Y''(\lambda)\to0$. The case $\lambda\to-\infty$ follows by reflection.
+**Proof of @prp-AsymptInf.** The function $h(\lambda)=2M_Y(\lambda)/\lambda^2$ extends continuously at zero with $h(0)=\operatorname{Var}[Y]$ and tends to zero at both infinities. It is therefore bounded, and any upper bound for $h$ is a variance proxy, so that $Y$ is sub-Gaussian. The limit of $g_Y$ follows directly from its definition. For $\lambda>0$, the convexity of $M_Y$ gives $0\le M_Y'(\lambda)\le[M_Y(2\lambda)-M_Y(\lambda)]/\lambda=o(\lambda)$ at infinity, and the same argument applied after reflection gives the estimate on the negative half-line. Thus $g_Y'(\lambda;\sigma^2)=\sigma^2\lambda+o(|\lambda|)$. Now assume that $Y$ is bounded. Then $M_Y''(\lambda)$ is the variance of $Y$ under the exponentially weighted law. If $B$ denotes the essential supremum of $Y$, the weighted probability of the event $\{Y\le B-\epsilon\}$ is at most $e^{-\lambda\epsilon/2}/\mathbb P(Y>B-\epsilon/2)$. Since $Y$ is bounded, the weighted laws thus converge in mean square to $B$ as $\lambda\to+\infty$, hence $M_Y''(\lambda)\to0$. The case $\lambda\to-\infty$ follows by reflection.
 
 
 **Proof of @thm-GeneralCharac.**
@@ -714,7 +714,7 @@ At the origin $g_Y^{(2)}(0;\sigma^2)=\sigma^2-\operatorname{Var}[Y]>0$. If the c
 
 Assume that $M_Y$ is smooth and $M_Y(\lambda)=o(\lambda^2)$ at both infinities. Fix $\sigma>0$ with $\sigma^2>\operatorname{Var}[Y]$ and assume that $g_Y^{(2)}(\cdot;\sigma^2)$ has exactly two positive zeros $\lambda_1<\lambda_2$. Then $g_Y(\cdot;\sigma^2)$ has at most one local minimum on $\mathbb R_+^*$. If present, it occurs at $\lambda_m(\sigma)>\lambda_2$, is nondegenerate, and the value there increases with $\sigma$ while its location decreases locally.
 
-A similar result holds on $\mathbb{R}_-^*$ by reflection, where it is now the absolute value of the minimizing tilt that decreases locally with $\sigma$.
+A similar result holds on $\mathbb{R}_-^*$ by reflection, where it is now the absolute value of the minimizer that decreases locally with $\sigma$.
 :::
 
 
@@ -774,13 +774,13 @@ Hence $f''$ increases on $[0,\beta]$ and decreases on $[\beta,\infty)$. Let $B(x
 $$
  (x+t)^2 B(-x)=(x-t)^2 B(x)+4xt\,B(-t),\qquad x\ge0 .
 $$
-where $B(-t)=f'(t)/t=2(p_2-p_1)/\ln(p_2/p_1)$. Since the coefficients on the right-hand side sum to $(x+t)^2$, it suffices to compare $B(-t)$ with the maximum of $B$ on $[0,\infty)$; note that values $0<x<t$ still correspond to negative tilts. A direct calculation gives $B(0)-B(-t)=D(t)/t^2$, and the proof of the symmetric case shows that $D(t)>0$ for $0<t<d$ and $D(t)<0$ for $t>d$.
+where $B(-t)=f'(t)/t=2(p_2-p_1)/\ln(p_2/p_1)$. Since the coefficients on the right-hand side sum to $(x+t)^2$, it suffices to compare $B(-t)$ with the maximum of $B$ on $[0,\infty)$; note that values $0<x<t$ still correspond to negative values of $\lambda$. A direct calculation gives $B(0)-B(-t)=D(t)/t^2$, and the proof of the symmetric case shows that $D(t)>0$ for $0<t<d$ and $D(t)<0$ for $t>d$.
 
 To study a move of length $r>0$ from $t$ in the direction $\epsilon=\pm1$, we write $J(r)=F(\epsilon r)/u_0(\epsilon r)$. Then $J(0)=J'(0)=0$, $J''(r)=\epsilon r f^{(3)}(t+\epsilon r)$, and $d h(\epsilon r)/dr=2J(r)/r^3$. If $J''$ is first positive and then negative, then $J'$ is positive up to the sign change of $J''$ and strictly decreasing afterwards. Consequently, $J$ is positive up to that point and can cross zero at most once beyond it.
 
 If $t<\beta$, the integral formula shows that $B$ is increasing on $[0,t]$. To the right of $t$, we take $\epsilon=1$: then $J''$ changes sign from positive to negative at $\beta-t$, and $J(r)=-(1-\mu)r+O(1)\to-\infty$. The unique root beyond $\beta-t$ therefore gives the maximum, whose value is strictly larger than $B(0)>B(-t)$, and the reflection identity rules out equality on the other side. If $t=\beta$, the integral formula immediately gives $h(\lambda)<f''(\beta)$ for every $\lambda\ne0$, because $f''$ attains its maximum only at $\pm \beta$.
 
-If $t>\beta$, then $B$ is decreasing on $[t,\infty)$. For $0\le x<t$, we take $\epsilon=-1$ and $r=t-x$. In this case $J''$ is first positive and then negative, with the sign change at $t-\beta$, and $J(t)=-D(t)$. For $\beta<t<d$, this endpoint value is negative, so that $J$ crosses zero exactly once in $(t-\beta,t)$; this gives the stated negative maximizing tilt, with a value strictly larger than $B(0)>B(-t)$. For $t\ge d$, we have $J(t)\ge0$, so that $J$ remains positive on $(0,t)$ and $B(0)$ is the unique maximum of $B$ on $x\ge0$. Since $B(0)\le B(-t)$, the reflection identity shows that the global maximum is $B(-t)$, attained at $\lambda=-2t$, with the additional contact point $\lambda=-t$ precisely when $D(t)=0$. There are no other maximizing tilts, since away from $x=0$ and $x=t$ the reflected value is a strict weighted average whenever $B(x)<B(-t)$. Finally, $f'(t)=p_2-p_1$ and $f(t)-f(0)=-\ln(p_3+2\sqrt{p_1p_2})$, so that $D(t)=t(p_2-p_1)+2\ln(p_3+2\sqrt{p_1p_2})$; since $D>0$ on $(0,d)$ and $D<0$ on $(d,\infty)$, the condition $t\ge d$ is equivalent to $D(t)\le0$, which is the stated inequality.
+If $t>\beta$, then $B$ is decreasing on $[t,\infty)$. For $0\le x<t$, we take $\epsilon=-1$ and $r=t-x$. In this case $J''$ is first positive and then negative, with the sign change at $t-\beta$, and $J(t)=-D(t)$. For $\beta<t<d$, this endpoint value is negative, so that $J$ crosses zero exactly once in $(t-\beta,t)$; this gives the stated negative maximizer, with a value strictly larger than $B(0)>B(-t)$. For $t\ge d$, we have $J(t)\ge0$, so that $J$ remains positive on $(0,t)$ and $B(0)$ is the unique maximum of $B$ on $x\ge0$. Since $B(0)\le B(-t)$, the reflection identity shows that the global maximum is $B(-t)$, attained at $\lambda=-2t$, with the additional contact point $\lambda=-t$ precisely when $D(t)=0$. There are no other maximizers, since away from $x=0$ and $x=t$ the reflected value is a strict weighted average whenever $B(x)<B(-t)$. Finally, $f'(t)=p_2-p_1$ and $f(t)-f(0)=-\ln(p_3+2\sqrt{p_1p_2})$, so that $D(t)=t(p_2-p_1)+2\ln(p_3+2\sqrt{p_1p_2})$; since $D>0$ on $(0,d)$ and $D<0$ on $(d,\infty)$, the condition $t\ge d$ is equivalent to $D(t)\le0$, which is the stated inequality.
 
 
 

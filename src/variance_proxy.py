@@ -94,7 +94,8 @@ def subgaussian_proxy_variance_uniform(a: float, b: float) -> float:
     if a >= b:
         raise ValueError("b must be greater than a")
 
-    return 1/12 * (b-a)**2
+    width = b - a
+    return (width / 12) * width
 
 def subgaussian_proxy_variance_sum_independent_uniform(segments: tuple) -> float:
     
@@ -145,7 +146,9 @@ def subgaussian_discrete_uniform_variance_proxy(a: float, n: int) -> float:
     if not isinstance(n, Integral) or n < 2:
         raise ValueError("n must be an integer at least 2.")
     
-    return (a**2 * (n**2 - 1.0)) / 12.0
+    # Form the product before rounding: squaring a fixed-width NumPy
+    # integer can wrap even when the final variance fits in a float.
+    return float(Fraction(float(a))**2 * (int(n)**2 - 1) / 12)
     
 
 def subgaussian_proxy_variance_truncated_normal(a: float, b: float, mu: float, sigma_opt_squared: float) -> float:
@@ -160,7 +163,7 @@ def subgaussian_proxy_variance_truncated_normal(a: float, b: float, mu: float, s
     Returns:
     - float: optimal sub-Gaussian variance proxy
     """
-    if  a >= b:
+    if math.isnan(a) or math.isnan(b) or a >= b:
         raise ValueError("Invalid interval: require a < b")
     if not math.isfinite(mu) or not 0 < sigma_opt_squared < math.inf:
         raise ValueError("Require a finite mean and a positive finite variance.")
@@ -173,6 +176,12 @@ def subgaussian_proxy_variance_truncated_normal(a: float, b: float, mu: float, s
     # and with erfc, which is accurate in the upper tail.
     ctx = mp.clone()
     ctx.dps = 65
+    sigma = ctx.sqrt(sigma_opt_squared)
+    width = (ctx.mpf(b) - a) / sigma
+    extent = max(1, abs((ctx.mpf(a) - mu)/sigma), abs((ctx.mpf(b) - mu)/sigma))
+    # The final subtraction loses two powers of the width for a narrow interval.
+    # Computing its Gaussian probability can cost one further power.
+    ctx.dps += math.ceil(3 * max(0, -ctx.log10(width)) + 2 * ctx.log10(extent))
     sigma = ctx.sqrt(sigma_opt_squared)
     alpha = (ctx.mpf(a) - mu) / sigma
     beta = (ctx.mpf(b) - mu) / sigma
@@ -192,7 +201,7 @@ def subgaussian_proxy_variance_truncated_normal(a: float, b: float, mu: float, s
     else:
         # In standardized units: factor = 2 / (α + β) = 2σ / (a + b - 2μ)
         factor = 2 / (alpha + beta)
-        numerator = pdf(alpha) - pdf(beta)
+        numerator = -pdf(alpha) * ctx.expm1(-(beta - alpha) * (beta + alpha) / 2)
         proxy_variance = sigma_opt_squared * (1 - factor * numerator / denominator)
     return float(proxy_variance)
 
@@ -224,15 +233,19 @@ def subgaussian_proxy_variance_truncated_exponential(a: float, b: float, lam: fl
     #   (b-a)(e^{λb}+e^{λa}) / (2λ(e^{λb}-e^{λa})) - 1/λ²
     # simplifies to (x/tanh(x) - 1)/λ², which avoids overflow of e^{λb}
     # and the cancellation between the two terms when λ(b-a) is small.
-    x = lam * (b - a) / 2
+    ctx = mp.clone()
+    ctx.dps = 40
+    width = ctx.mpf(b) - a
+    rate = ctx.mpf(lam)
+    x = rate * width / 2
 
     if x < 0.002:
         # Taylor expansion of (x/tanh(x) - 1)/λ² around x = 0
-        proxy_variance = (b - a)**2 * (1/12 - x**2 / 180 + x**4 / 1890)
+        proxy_variance = width**2 * (ctx.mpf(1)/12 - x**2/180 + x**4/1890)
     else:
-        proxy_variance = (x / math.tanh(x) - 1) / lam**2
+        proxy_variance = (x / ctx.tanh(x) - 1) / rate**2
 
-    return proxy_variance
+    return float(proxy_variance)
 
 
 def _bounded_quotient_max(h, variance: float, radius: float, points: int = 100,
@@ -262,7 +275,12 @@ def _bounded_quotient_max(h, variance: float, radius: float, points: int = 100,
     """
     if variance <= 0 or not math.isfinite(variance):
         raise ArithmeticError("Positive variance is unresolved at working precision")
-    end = 2 * radius / variance
+    # Improve the tail cutoff with feasible values before evaluating very large tilts.
+    lower = variance
+    end = 1.0 / radius
+    while end < 2 * radius / lower:
+        lower = max(lower, h(end), h(-end))
+        end = min(2 * end, 2 * radius / lower)
     magnitudes = np.geomspace(1e-5 / radius, end, points)
     grid = np.r_[-magnitudes[::-1], 0., magnitudes]
     values = np.asarray([h(float(z)) for z in grid])
@@ -331,6 +349,8 @@ class SubGaussianTriangularProxy:
     def __post_init__(self) -> None:
         if self.a <= 0 or self.b <= 0:
             raise ValueError("Parameters a and b must be positive.")
+        self._ctx = mp.clone()
+        self._ctx.dps = 50
         self.variance = (self.a**2 + self.a*self.b + self.b**2) / 18.0
         self.upper = ((self.a + self.b) ** 2) / 4.0
         # cap for exponent to avoid overflow
@@ -395,10 +415,22 @@ class SubGaussianTriangularProxy:
         dM = (2.0 / denom) * (B1 / lam2 - 2.0 * B / (lam2 * lam))
         return M, dM
 
+    def _tilted_moments(self, lam):
+        # Conditional on the side of its mode, the distance from zero
+        # is the corresponding side length times a Beta(1,2) variable.
+        ctx = self._ctx
+        a, b, z = ctx.mpf(self.a), ctx.mpf(self.b), ctx.mpf(lam)
+        mu = (b - a) / 3
+        left = a * ctx.hyp1f1(1, 3, -a*z)
+        right = b * ctx.hyp1f1(1, 3, b*z)
+        scale = ctx.exp(-z*mu) / (a + b)
+        mgf = scale * (left + right)
+        raw_derivative = (b*b*ctx.hyp1f1(2, 4, b*z) - a*a*ctx.hyp1f1(2, 4, -a*z)) / 3
+        return mgf, scale*raw_derivative - mu*mgf
+
     def _mgf_and_derivative(self, lam: float) -> Tuple[float, float]:
-        if abs(lam) < self.lambda_threshold_taylor:
-            return self._mgf_centered_series(lam)
-        return self._mgf_centred_closed(lam)
+        mgf, derivative = self._tilted_moments(lam)
+        return float(mgf), float(derivative)
 
     def _delta(self, sigma2: float, lam: float) -> float:
         mgf, _ = self._mgf_and_derivative(lam)
@@ -414,11 +446,16 @@ class SubGaussianTriangularProxy:
         """h(λ) = 2 log M(λ) / λ², extended by continuity with h(0) = Var[X]."""
         if lam == 0:
             return self.variance
-        mgf, _ = self._mgf_and_derivative(lam)
-        return 2.0 * math.log(mgf) / (lam * lam)
+        # Series in the dimensionless tilt preserves accuracy at zero.
+        magnitude = abs(lam) * max(self.a, self.b)
+        if magnitude < 1e-4:
+            variance, k3, m4 = self._central_moments()
+            return variance + lam * (k3/3 + lam*(m4 - 3*variance**2)/12)
+        mgf, _ = self._tilted_moments(lam)
+        return float(2 * self._ctx.log(mgf) / self._ctx.mpf(lam)**2)
 
     def subgaussian_optimal_variance_proxy(self) -> Dict[str, Any]:
-        if abs(self.a - self.b) <= self.precision:
+        if self.a == self.b:
             return {
                 "sigma_opt_squared": self.variance,
                 "lambda_opt": 0.0,
@@ -506,6 +543,13 @@ def _three_mass_solution(p1: Fraction, p2: Fraction, scale: float, tol: float) -
     bits = max(v.denominator.bit_length() for v in (left, right, middle))
     ctx.dps = 60 + math.ceil(6 * bits * math.log10(2))
 
+    # Near the strict curve, the nonzero root approaches zero and its
+    # stationarity residual is fourth order in the distance from that curve.
+    skew_factor = 1 - 3*(left+right) + 2*(right-left)**2
+    if skew_factor:
+        lost_bits = skew_factor.denominator.bit_length() - abs(skew_factor.numerator).bit_length()
+        ctx.dps = max(ctx.dps, 65 + math.ceil(4 * max(0, lost_bits) * math.log10(2)))
+
     def number(q):
         return ctx.mpf(q.numerator) / q.denominator
 
@@ -540,7 +584,6 @@ def _three_mass_solution(p1: Fraction, p2: Fraction, scale: float, tol: float) -
     b = ctx.acosh(c-2/c)
     if t:
         # The third central moment vanishes exactly at t = b
-        skew_factor = 1-3*(left+right)+2*(right-left)**2
         if skew_factor == 0:
             return scaled(variance, 0)
         if skew_factor < 0:
@@ -609,20 +652,25 @@ class SubGaussian3MassSymmetricProxy:
     """
 
     def __init__(self, p: float, a: float = 1):
-        if not 0 <= p <= 1/2:
+        self._p = _probability(p)
+        if not 0 <= self._p <= Fraction(1, 2):
             raise ValueError("p must be in [0, 0.5]")
-        self.p = p
-        self.a = a
+        self.a = float(a)
+        if not (math.isfinite(self.a) and self.a > 0):
+            raise ValueError("a must be positive and finite.")
+        self.p = float(self._p)
         self.sigma_opt_squared = None
         self.lambda_star = None
-        self.lower_bound = 2 * self.p
-        self.variance = 2 * self.p * self.a**2
-        if 0 < self.p < 1/6:
-            self.lambda_0 = np.arccosh(
-                (1 - 4 * self.p  - 4 * self.p  ** 2) / (2 * self.p  * (1 - 2 * self.p )))
-            self.upper_bound = (1 - 2 * self.p ) ** 2  / (4 * (1 - 4 * self.p ))
+        self.lower_bound = float(2*self._p)
+        self.variance = float(2*self._p * Fraction.from_float(self.a)**2)
+        if 0 < self._p < Fraction(1, 6):
+            pp = self._p
+            arg = (1-4*pp-4*pp**2) / (2*pp*(1-2*pp))
+            ctx = mp.clone()
+            ctx.dps = 20 + math.ceil(pp.denominator.bit_length()*math.log10(2))
+            self.lambda_0 = float(ctx.acosh(ctx.mpf(arg.numerator)/arg.denominator))
+            self.upper_bound = float((1-2*pp)**2/(4*(1-4*pp)))
         else:
-            # Strictly sub-Gaussian (or constant) case: the bounds coincide with the variance
             self.lambda_0 = 0.0
             self.upper_bound = self.lower_bound
 
@@ -647,54 +695,12 @@ class SubGaussian3MassSymmetricProxy:
         return lambda_c * ratio - log_T
 
     def subgaussian_optimal_variance_proxy(self, tol=1e-12):
-        if self.p >= 1./6 or self.p == 0:
-            self.sigma_opt_squared = self.lower_bound
-            self.lambda_star = 0.0
+        self.sigma_opt_squared, self.lambda_star = _three_mass_solution(
+            self._p, self._p, self.a, tol)
+        return self.sigma_opt_squared, self.lambda_star
 
-        elif 1 - 6 * self.p < 1e-4:
-            # Just below 1/6, λ* → 0 and F(λ) = O(λ^6) is lost in rounding: use the
-            # high-precision solver of Theorem 3.3 (with p1 = p2 = p) instead.
-            sigma2, lam = _three_mass_solution(_probability(self.p), _probability(self.p), 1, tol)
-            self.sigma_opt_squared, self.lambda_star = sigma2, abs(lam)
-
-        else:
-            # The nonzero root lies beyond λ_0 ≈ log(1/p), close to 2 λ_0 for small p:
-            # a fixed endpoint (e.g. 50) misses it once p ≲ 1e-11, so the interval is
-            # widened until F changes sign.
-            lo = self.lambda_0 + tol
-            hi = max(50.0, 3 * self.lambda_0 + 10)
-            while np.sign(self._scaled_equation(hi)) == np.sign(self._scaled_equation(lo)) and hi < 1e4:
-                hi *= 2
-            lambdas = np.linspace(lo, hi, 5000)
-            signs = np.sign([self._scaled_equation(lam) for lam in lambdas])
-
-            for i in range(len(signs) - 1):
-                if signs[i] != signs[i + 1]:
-                    a, b = lambdas[i], lambdas[i + 1]
-                    result = root_scalar(
-                        self._scaled_equation, bracket=[a, b], method='bisect', xtol=tol
-                        )
-
-                    if result.converged:
-                        self.lambda_star = result.root
-                        # σ² = 2p sinh λ* / (λ* T)
-                        ratio, _ = self._log_terms(self.lambda_star)
-                        self.sigma_opt_squared = 2 * ratio / self.lambda_star
-                    else:
-                        warnings.warn("Root-finding did not converge in SubGaussian3MassSymmetricProxy.", UserWarning)
-                        raise RuntimeError("Root-finding did not converge.")
-                    break
-            else:
-                # Should not happen on (0, 1/6): fall back to the Theorem 3.3 solver
-                warnings.warn(f"No sign change found for p = {self.p}; using the Theorem 3.3 solver", UserWarning)
-                sigma2, lam = _three_mass_solution(_probability(self.p), _probability(self.p), 1, tol)
-                self.sigma_opt_squared, self.lambda_star = sigma2, abs(lam)
-
-        # Scaling: σ²_opt(X) = a² σ²_opt(Y) and the tilt of X is λ*/a
-        return self.a**2 * self.sigma_opt_squared, self.lambda_star / self.a
-    
     def plot_objective_function(self):
-        if self.p >= 1./6:
+        if self._p == 0 or self._p >= Fraction(1,6):
             print("There is a closed form solution for p >= 1/6, no need to plot.")
             return
         
@@ -702,7 +708,8 @@ class SubGaussian3MassSymmetricProxy:
             print("Cannot plot: lambda_star is not computed or invalid.")
             return
             
-        lambdas = np.linspace(self.lambda_star - 1, self.lambda_star + 1, DEFAULT_N_POINTS)
+        lam_y = self.lambda_star * self.a
+        lambdas = np.linspace(lam_y - 1, lam_y + 1, DEFAULT_N_POINTS)
         equations = [self._equation(lam) for lam in lambdas]
 
         plt.figure(figsize=(8, 5))
@@ -710,8 +717,8 @@ class SubGaussian3MassSymmetricProxy:
         plt.axhline(0, color='gray', lw=0.5, ls='--')
 
         if np.isfinite(self.lambda_star):
-            plt.axvline(self.lambda_star, color="red", ls="--", lw=0.8)
-        plt.plot(self.lambda_star, 0, 'ro', label=fr"$\lambda_c^* = {self.lambda_star:.4f}$")
+            plt.axvline(lam_y, color="red", ls="--", lw=0.8)
+        plt.plot(lam_y, 0, 'ro', label=fr"$\lambda_c^* = {lam_y:.4f}$")
 
         plt.title(
             r"$p \, \lambda_c \sinh(\lambda_c) - (1 - 2p + 2p \cosh(\lambda_c))$" + "\n" +
@@ -765,7 +772,7 @@ class SubGaussian3MassAsymmetricProxy:
         if not (math.isfinite(self.a) and self.a > 0):
             raise ValueError("a must be positive and finite.")
 
-        self.variance = self.a**2 * (self.p1 + self.p2 - (self.p2 - self.p1) ** 2)
+        self.variance = float(Fraction.from_float(self.a)**2 * (p3*(self._p1+self._p2) + 4*self._p1*self._p2))
         self.sigma_opt_squared = None
         self.lambda_star = None
 
@@ -876,6 +883,8 @@ class SubGaussianBetaProxy:
         self.alpha = alpha
         self.beta = beta 
         self.variance = (self.alpha * self.beta) / ((self.alpha + self.beta) ** 2 * (self.alpha + self.beta + 1))
+        self._ctx = mp.clone()
+        self._ctx.dps = 55
         self.mu = self.alpha / (self.alpha + self.beta)
         self.sigma_opt_squared = None
         self.lambda_star = None
@@ -885,20 +894,19 @@ class SubGaussianBetaProxy:
         if abs(lam) < 1e-14:
             return self.variance
 
-        try:
+        # Kummer's transformation reflects negative tilts to a positive argument.
+        a, b = (self.alpha, self.beta) if lam > 0 else (self.beta, self.alpha)
+        z = abs(lam)
+        if z > 1:
             with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-                val = np.exp(-lam * self.mu) * hyp1f1(self.alpha, self.alpha + self.beta, lam)
-            if val > 0 and np.isfinite(val):
-                result = 2.0 / (lam * lam) * np.log(val)
-                if np.isfinite(result):
-                    return result
-        except Exception:
-            pass
-
-        # Safe fallback: for large |λ| the float 1F1 overflows or underflows,
-        # so evaluate log 1F1 in increased precision instead.
-        a, b, z = mp.mpf(self.alpha), mp.mpf(self.beta), mp.mpf(lam)
-        return float(2 * (mp.log(mp.hyp1f1(a, a + b, z)) - z * a / (a + b)) / z**2)
+                value = hyp1f1(a, a+b, z)
+            if value > 0 and math.isfinite(value):
+                log_mgf = math.log(value) - z*a/(a+b)
+                if log_mgf > 1e-7 * max(1.0, z):
+                    return 2 * log_mgf / z**2
+        ctx = self._ctx
+        a, b, z = ctx.mpf(a), ctx.mpf(b), ctx.mpf(z)
+        return float(2 * (ctx.log(ctx.hyp1f1(a, a+b, z)) - z*a/(a+b)) / z**2)
 
 
     def plot_objective_function(self, n_points: int = 50000):
@@ -942,7 +950,7 @@ class SubGaussianBetaProxy:
             λ maximising h(λ).
         """
         # Symmetric case  : optimum at λ = 0
-        if np.isclose(self.alpha, self.beta):
+        if self.alpha == self.beta:
             self.sigma_opt_squared = self.variance
             self.lambda_star = 0.0
             return self.sigma_opt_squared, self.lambda_star
@@ -986,6 +994,8 @@ class SubGaussianKumaraswamyProxy:
         self.alpha = float(alpha)
         self.beta = float(beta)
 
+        if self.alpha == 1 or self.beta == 1:
+            self._beta_law = SubGaussianBetaProxy(self.alpha, self.beta)
         # E[X^r] = beta * B(1 + r/alpha, beta)
         self.mu = self._EX_pow_r(1.0)
         ex2 = self._EX_pow_r(2.0)
@@ -1021,6 +1031,9 @@ class SubGaussianKumaraswamyProxy:
         (The power series of E[exp(λX)] alternates for λ < 0 and loses all
         precision beyond |λ| ≈ 30 in floating point.)
         """
+        # The two one-parameter subfamilies have an exact Beta representation.
+        if self.alpha == 1 or self.beta == 1:
+            return self._beta_law.h_beta(lam)
         # Near 0: h(λ) = Var + κ3 λ/3 + κ4 λ²/12 + O(λ³)
         if abs(lam) < 1e-4:
             return self.var + self._k3 * lam / 3 + self._k4 * lam**2 / 12
@@ -1050,12 +1063,13 @@ class SubGaussianKumaraswamyProxy:
         log_ab = math.log(a) + math.log(b)
 
         def g_left(s):   # x = e^{-s}, f(x) dx = αβ x^α (1-x^α)^{β-1} ds
-            return log_ab - a * s + (b - 1) * math.log1p(-math.exp(-a * s)) + lam * (math.exp(-s) - mu)
+            return log_ab - a * s + (b - 1) * math.log(-math.expm1(-a * s)) + lam * (math.exp(-s) - mu)
 
         def g_right(t):  # x = 1 - e^{-t}, f(x) dx = αβ x^{α-1} (1-x^α)^{β-1} e^{-t} dt
             log_x = math.log1p(-math.exp(-t))
             # log(1 - x^α) = log α - t + O(e^{-t}) once t is large
-            log_1mxa = math.log(-math.expm1(a * log_x)) if t < 35 else math.log(a) - t
+            one_minus = -math.expm1(a * log_x)
+            log_1mxa = math.log(one_minus) if one_minus > 0 else math.log(a) - t
             return log_ab + (a - 1) * log_x + (b - 1) * log_1mxa - t + lam * (-math.expm1(-t) - mu)
 
         logs = []
@@ -1070,7 +1084,10 @@ class SubGaussianKumaraswamyProxy:
             body = quad(lambda z: math.exp(g(z) - g_max), grid[0], hi, points=peak,
                         epsabs=0, epsrel=1e-13, limit=500)[0]
             tail = quad(lambda z: math.exp(g(z) - g_max), hi, np.inf, epsabs=0, epsrel=1e-13, limit=200)[0]
-            logs.append(g_max + math.log(body + tail))
+            if body + tail > 0:
+                logs.append(g_max + math.log(body + tail))
+        if not logs:
+            raise ArithmeticError("Tilted density integral was unresolved.")
 
         top = max(logs)
         return top + math.log(sum(math.exp(v - top) for v in logs))
@@ -1081,7 +1098,7 @@ class SubGaussianKumaraswamyProxy:
         Returns (sigma_opt_squared, lambda_star).
         """
 
-        if np.isclose(self.alpha, 1.0) and np.isclose(self.beta, 1.0):
+        if self.alpha == 1 and self.beta == 1:
             self.sigma_opt_squared = self.var
             self.lambda_star = 0.0
             return self.sigma_opt_squared, self.lambda_star
